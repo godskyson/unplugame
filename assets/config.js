@@ -5,5 +5,5 @@
  *   - 설치 방법은 apps-script/Code.gs 맨 위 설명을 참고하세요.
  */
 window.UNPLUGAME_CONFIG = {
-  recordsUrl: ""
+  recordsUrl: "https://script.google.com/macros/s/AKfycbwOsY42-xnVNQeW5aUXlxC4TVmEBCYJd_sjr2Eps-oEtzV9gLolYGfjZ_pMOqyCVuAg/exec"
 };
