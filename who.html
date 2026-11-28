@@ -100,6 +100,7 @@
   </div>
 
   <script src="assets/data.js"></script>
+  <script src="assets/config.js"></script>
   <script src="assets/common.js"></script>
   <script>
   (function () {
@@ -274,11 +275,11 @@
       var max = list.length * (MAX_HINTS + 1);
       $("#final-score").innerHTML = score + " <small>/ " + max + "점</small>";
       $("#final-desc").textContent = list.length + "문제 중 " + solved + "문제를 맞혔어요!";
-      var rec = G.saveRecord({ game: "who", score: score, max: max, solved: solved, total: list.length });
-      if (rec) {
-        var r = G.rankOf(rec);
-        $("#final-rank").textContent = "💾 " + rec.name + " 님의 기록이 저장되었어요 · " + G.GAME_NAMES.who + " 전체 " + r.count + "명 중 " + r.rank + "위";
-      }
+      $("#final-rank").textContent = "기록을 저장하는 중…";
+      G.saveAndRank({ game: "who", score: score, max: max, solved: solved, total: list.length }).then(function (r) {
+        var where = G.isOnline() ? (r.sent ? "온라인 순위표에 저장되었어요" : "인터넷 연결이 불안정해 이 PC에 보관했어요. 연결되면 자동으로 올라가요") : "이 PC에 저장되었어요";
+        $("#final-rank").textContent = "💾 " + r.record.name + " 님의 기록이 " + where + " · " + G.GAME_NAMES.who + " 전체 " + r.count + "개 기록 중 " + r.rank + "위";
+      });
       show("screen-end");
     }
 

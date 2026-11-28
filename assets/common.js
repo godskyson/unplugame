@@ -102,12 +102,21 @@
     }
   }
 
-  // ---- 참가자 이름 · 누적 기록 (이 PC 브라우저에 저장) ----
+  // ---- 참가자 이름 · 누적 기록 ----
+  // assets/config.js 에 구글 시트 웹 앱 주소가 있으면 온라인(모든 PC 공유) 저장,
+  // 없으면 이 브라우저에만 저장. 온라인 저장이 실패하면 이 PC에 보관했다가 다음에 다시 보냄.
   var PLAYER_KEY = "unplugame.player";
-  var RECORD_KEY = "unplugame.records";
+  var RECORD_KEY = "unplugame.records";        // 마지막으로 본 기록(화면 표시용 사본)
+  var PENDING_KEY = "unplugame.pending";       // 아직 시트에 못 보낸 기록
   var GAME_NAMES = { who: "누구일까요?", data: "데이터 연상퀴즈" };
+  var CONFIG = window.UNPLUGAME_CONFIG || {};
+  var REMOTE = String(CONFIG.recordsUrl || "").trim();
+  var online = /^https:\/\/|^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(REMOTE);
 
   function store() { try { return window.localStorage; } catch (e) { return null; } }
+  function readJSON(key) { var s = store(); if (!s) return []; try { return JSON.parse(s.getItem(key) || "[]"); } catch (e) { return []; } }
+  function writeJSON(key, v) { var s = store(); if (s) s.setItem(key, JSON.stringify(v)); }
+
   function getPlayer() {
     var s = store(); var n = s && s.getItem(PLAYER_KEY);
     return n || "";
@@ -116,29 +125,96 @@
     var s = store(); if (!s) return;
     if (name) s.setItem(PLAYER_KEY, name); else s.removeItem(PLAYER_KEY);
   }
-  function loadRecords() {
-    var s = store(); if (!s) return [];
-    try { return JSON.parse(s.getItem(RECORD_KEY) || "[]"); } catch (e) { return []; }
+
+  function newId() {
+    return Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
   }
-  // rec: { game, score, max, solved, total }  →  이름·시각을 붙여 저장
+  function mergeById(base, extra) {
+    var seen = {}, out = [];
+    base.concat(extra).forEach(function (r) {
+      var k = r.id || (r.name + "|" + r.game + "|" + r.at);
+      if (!seen[k]) { seen[k] = true; out.push(r); }
+    });
+    return out;
+  }
+
+  // 바로 그릴 수 있는 기록 (마지막으로 받아 둔 사본 + 아직 못 보낸 기록)
+  function loadRecords() { return mergeById(readJSON(RECORD_KEY), readJSON(PENDING_KEY)); }
+
+  // 시트에서 최신 기록 받아오기 → Promise<기록 배열>
+  var lastError = null;
+  function refreshRecords() {
+    if (!online) return Promise.resolve(loadRecords());
+    return fetch(REMOTE, { cache: "no-store" })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        if (!data || !data.ok) throw new Error((data && data.error) || "bad response");
+        writeJSON(RECORD_KEY, data.records || []);
+        lastError = null;
+        return loadRecords();
+      })
+      .catch(function (err) { lastError = err; return loadRecords(); });
+  }
+
+  // 못 보낸 기록을 시트로 보내기 (같은 id는 시트에서 한 번만 저장됨)
+  var flushing = null;
+  function flushPending() {
+    if (!online) return Promise.resolve();
+    if (flushing) return flushing;
+    var queue = readJSON(PENDING_KEY);
+    flushing = queue.reduce(function (p, rec) {
+      return p.then(function () {
+        return fetch(REMOTE, { method: "POST", body: JSON.stringify(rec) })
+          .then(function (res) { return res.json(); })
+          .then(function (out) {
+            if (out && out.ok) {
+              writeJSON(PENDING_KEY, readJSON(PENDING_KEY).filter(function (r) { return r.id !== rec.id; }));
+              writeJSON(RECORD_KEY, mergeById(readJSON(RECORD_KEY), [rec]));
+            } else if (out && out.error === "invalid record") {
+              // 시트가 거절한 기록은 다시 보내지 않음
+              writeJSON(PENDING_KEY, readJSON(PENDING_KEY).filter(function (r) { return r.id !== rec.id; }));
+            }
+          })
+          .catch(function (err) { lastError = err; });
+      });
+    }, Promise.resolve()).then(function () { flushing = null; });
+    return flushing;
+  }
+
+  // rec: { game, score, max, solved, total }  →  이름·시각·id를 붙여 저장
   function saveRecord(rec) {
-    var s = store(); if (!s) return null;
     var full = {
+      id: newId(),
       name: getPlayer() || "이름 없음",
       game: rec.game, score: rec.score, max: rec.max,
       solved: rec.solved, total: rec.total,
       at: new Date().toISOString()
     };
-    var all = loadRecords(); all.push(full);
-    s.setItem(RECORD_KEY, JSON.stringify(all));
+    if (online) {
+      writeJSON(PENDING_KEY, readJSON(PENDING_KEY).concat([full]));
+    } else {
+      writeJSON(RECORD_KEY, readJSON(RECORD_KEY).concat([full]));
+    }
     return full;
   }
-  function clearRecords() { var s = store(); if (s) s.removeItem(RECORD_KEY); }
+  // 저장 후 시트까지 보내고, 최신 기록 기준 순위 → Promise<{rank, count, sent}>
+  function saveAndRank(rec) {
+    var full = saveRecord(rec);
+    return flushPending().then(refreshRecords).then(function (list) {
+      var sent = !readJSON(PENDING_KEY).some(function (r) { return r.id === full.id; });
+      var r = rankOf(full, list); r.sent = sent; r.record = full;
+      return r;
+    });
+  }
+  // 온라인 모드에서는 화면에서 지울 수 없음 (시트에서 직접 관리)
+  function clearRecords() { if (!online) { var s = store(); if (s) s.removeItem(RECORD_KEY); } }
+
   // 같은 게임 기록 중 몇 등인지 (점수 높은 순, 동점은 공동 순위)
-  function rankOf(rec) {
-    var better = loadRecords().filter(function (r) { return r.game === rec.game && r.score > rec.score; }).length;
-    var count = loadRecords().filter(function (r) { return r.game === rec.game; }).length;
-    return { rank: better + 1, count: count };
+  function rankOf(rec, list) {
+    list = list || loadRecords();
+    var same = list.filter(function (r) { return r.game === rec.game; });
+    var better = same.filter(function (r) { return r.score > rec.score; }).length;
+    return { rank: better + 1, count: same.length };
   }
   function formatDate(iso) {
     var d = new Date(iso);
@@ -166,7 +242,10 @@
     normalize: normalize, isCorrect: isCorrect, order: order, mediaUrl: mediaUrl,
     sfx: sfx, watchMedia: watchMedia, toggleFullscreen: toggleFullscreen, $: $, el: el,
     getPlayer: getPlayer, setPlayer: setPlayer, showPlayer: showPlayer,
-    loadRecords: loadRecords, saveRecord: saveRecord, clearRecords: clearRecords,
-    rankOf: rankOf, formatDate: formatDate, GAME_NAMES: GAME_NAMES
+    loadRecords: loadRecords, refreshRecords: refreshRecords, flushPending: flushPending,
+    saveRecord: saveRecord, saveAndRank: saveAndRank, clearRecords: clearRecords,
+    rankOf: rankOf, formatDate: formatDate, GAME_NAMES: GAME_NAMES,
+    isOnline: function () { return online; },
+    lastError: function () { return lastError; }
   };
 })();
