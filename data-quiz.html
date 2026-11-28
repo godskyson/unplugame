@@ -67,10 +67,6 @@
         <li><span class="step-no">2</span><b>제시어 입력</b>네 데이터에서 공통으로 떠오르는 낱말을 키보드로 입력해요.</li>
         <li><span class="step-no">3</span><b>틀리면 힌트 공개</b>이미지 설명 → 동작 설명 순서로 힌트가 열려요. 힌트를 다 열어도 모르겠으면 패스!</li>
       </ol>
-      <div class="options">
-        <label><input type="checkbox" id="opt-random" checked> 문제 순서 섞기</label>
-        <label><input type="checkbox" id="opt-topic" checked> 주제(육상동물·올림픽종목·가전제품·감정) 보여주기</label>
-      </div>
       <button class="btn btn-primary btn-big" type="button" id="btn-start">시작하기</button>
     </section>
 
@@ -175,10 +171,9 @@
 
     function start() {
       G.sfx.unlock();
-      list = G.order(DATA.items, $("#opt-random").checked);
+      list = G.order(DATA.items, true);
       idx = 0; score = 0; solved = 0;
       $("#q-total").textContent = list.length;
-      $("#topic").hidden = !$("#opt-topic").checked;
       show("screen-play");
       loadQuestion();
     }
