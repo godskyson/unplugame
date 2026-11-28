@@ -33,14 +33,6 @@
     .half .facts { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .8rem; }
     .half.data .facts { justify-content: flex-end; }
     .half .facts span { border: 2px solid rgba(255, 255, 255, .85); border-radius: var(--r-tag); padding: .1em .6em; font-weight: 600; font-size: .9em; }
-    .half .play-cta {
-      margin-top: auto; align-self: flex-start;
-      font-family: var(--display); font-size: 1.8em; color: var(--ink);
-      background: var(--paper); border: var(--line) solid var(--ink); border-radius: var(--r-inner);
-      padding: .25em .9em; box-shadow: var(--shadow);
-      transition: transform .15s ease, box-shadow .15s ease;
-    }
-    .half.data .play-cta { align-self: flex-end; }
 
     /* 게임별 TOP 3 순위표 */
     .podium {
@@ -66,10 +58,45 @@
     /* 게임 선택 단계에서는 각 반쪽이 큰 버튼 */
     .choosing .half { cursor: pointer; transition: filter .2s ease; }
     .choosing .half:hover { filter: brightness(1.06); }
-    .choosing .half:hover .play-cta { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--ink); }
-    .choosing .half:active .play-cta { transform: translate(6px, 6px); box-shadow: 0 0 0 var(--ink); }
     .choosing .half:focus-visible { outline: 6px solid var(--marker); outline-offset: -10px; }
-    .naming .half .play-cta { visibility: hidden; }
+
+    /* 고른 쪽이 화면 전체로 펼쳐짐 */
+    .split { transition: grid-template-columns .65s cubic-bezier(.7, 0, .2, 1); }
+    .half { min-width: 0; transition: padding .65s cubic-bezier(.7, 0, .2, 1), filter .2s ease; }
+    .half > * { transition: opacity .3s ease .45s; }
+    .half h2 { white-space: nowrap; }
+    .split.pick-who { grid-template-columns: 1fr 0fr; }
+    .split.pick-data { grid-template-columns: 0fr 1fr; }
+    .split.pick-who .half.data, .split.pick-data .half.who { padding-left: 0; padding-right: 0; border: 0; }
+    .split.pick-who .half.data > *, .split.pick-data .half.who > * { opacity: 0; transition-delay: 0s; transition-duration: .15s; }
+    .split[class*="pick-"] .half { cursor: default; filter: none; }
+
+    .start-wrap { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; align-content: center; gap: 1.2rem; pointer-events: none; }
+    .start-wrap > * { pointer-events: auto; }
+    .start-big {
+      font-family: var(--display); font-weight: 400; font-size: clamp(3rem, 6vw, 5.6rem); line-height: 1;
+      color: var(--ink); background: var(--paper);
+      border: 5px solid var(--ink); border-radius: 22px; padding: .35em 1em .4em;
+      box-shadow: 12px 12px 0 var(--ink);
+      animation: start-in .5s cubic-bezier(.2, 1.4, .4, 1) .45s both;
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .start-big:hover { transform: translate(-3px, -3px); box-shadow: 15px 15px 0 var(--ink); }
+    .start-big:active { transform: translate(12px, 12px); box-shadow: 0 0 0 var(--ink); }
+    .start-big:focus-visible { outline: 6px solid var(--marker); outline-offset: 6px; }
+    .start-other { animation: start-in .4s ease .7s both; }
+    @keyframes start-in { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+
+    .home-btn {
+      position: fixed; left: 1.4rem; bottom: 1.4rem; z-index: 6;
+      width: 3.6rem; height: 3.6rem; display: grid; place-items: center;
+      background: var(--paper); border: var(--line) solid var(--ink); border-radius: 14px; box-shadow: 4px 4px 0 var(--ink);
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+    .home-btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); }
+    .home-btn:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ink); }
+    .home-btn:focus-visible { outline: 4px solid var(--marker); outline-offset: 3px; }
+    .home-btn svg { width: 1.8rem; height: 1.8rem; }
 
     /* 이름표 스티커 */
     .layer { position: relative; z-index: 3; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 2rem 1.5rem 3rem; pointer-events: none; }
@@ -103,7 +130,6 @@
     }
     .mini-tag span { font-weight: 600; color: var(--ink-2); }
     .mini-tag strong { font-family: var(--display); font-weight: 400; font-size: 1.7em; line-height: 1; }
-    .choose-bar { position: fixed; bottom: 1.6rem; left: 50%; transform: translateX(-50%); z-index: 4; display: flex; gap: .7rem; }
 
     /* 기록 보기: 점수판 */
     #view-records { position: relative; z-index: 5; background-color: var(--paper); background-image: radial-gradient(rgba(30, 35, 64, .08) 1.2px, transparent 1.3px); background-size: 22px 22px; min-height: 100dvh; justify-content: flex-start; padding-top: 3rem; }
@@ -149,7 +175,6 @@
         <p class="desc">영상 속 친구들이 한 물건의 핵심기능을 몸·표정·소리로 표현해요. 무슨 물건일까요?</p>
         <div class="facts"><span>영상 3개 동시 재생</span><span>힌트 3개</span><span>40점 만점</span></div>
         <div class="podium" data-game="who"></div>
-        <span class="play-cta">이 게임 하기</span>
       </button>
       <button class="half data" type="button" data-href="data-quiz.html" tabindex="-1">
         <span class="unit">디지털 데이터 표현 방법</span>
@@ -157,7 +182,6 @@
         <p class="desc">문자·소리·이미지·동작을 함께 살펴보고 공통으로 떠오르는 제시어를 맞혀요.</p>
         <div class="facts"><span>데이터 4종</span><span>힌트 2개</span><span>30점 만점</span></div>
         <div class="podium" data-game="data"></div>
-        <span class="play-cta">이 게임 하기</span>
       </button>
     </div>
 
@@ -180,9 +204,12 @@
     <!-- 2. 게임 선택 -->
     <section id="view-choose" hidden>
       <div class="mini-tag"><span>참가자</span><strong id="hello-name"></strong><span>님, 게임을 골라 주세요</span></div>
-      <div class="choose-bar">
-        <button class="btn" type="button" id="btn-change-name">이름 바꾸기</button>
-        <button class="btn" type="button" id="btn-records-2">기록 보기</button>
+      <button class="home-btn" type="button" id="btn-home" aria-label="처음 화면으로" title="처음 화면으로">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 11.2 12 3.5l9 7.7"/><path d="M5.5 9.5V20h5v-5.5h3V20h5V9.5"/></svg>
+      </button>
+      <div class="start-wrap" id="start-wrap" hidden>
+        <button class="start-big" type="button" id="btn-go">게임 시작!</button>
+        <button class="btn start-other" type="button" id="btn-other">다른 게임 고르기</button>
       </div>
     </section>
 
@@ -238,6 +265,7 @@
         h.setAttribute("aria-hidden", choosing ? "false" : "true");
       });
       if (id === "view-name") setTimeout(function () { $("#name").focus(); $("#name").select(); }, 30);
+      unpick();
       if (choosing) setTimeout(function () { halves[0].focus(); }, 30);
       if (id === "view-records") renderRecords();
     }
@@ -253,15 +281,34 @@
       show("view-choose");
     });
 
+    // 게임 고르기: 누른 쪽이 화면 전체로 펼쳐지고 가운데에 "게임 시작!"
+    var picked = null;
+    function pick(half) {
+      picked = half;
+      var game = half.classList.contains("who") ? "who" : "data";
+      $("#split").classList.remove("pick-who", "pick-data");
+      $("#split").classList.add("pick-" + game);
+      $(".mini-tag").hidden = true;
+      $("#start-wrap").hidden = false;
+      setTimeout(function () { $("#btn-go").focus(); }, 500);
+    }
+    function unpick() {
+      picked = null;
+      $("#split").classList.remove("pick-who", "pick-data");
+      $(".mini-tag").hidden = false;
+      $("#start-wrap").hidden = true;
+    }
     Array.prototype.forEach.call(halves, function (b) {
       b.onclick = function () {
         if (!document.body.classList.contains("choosing")) { $("#name").focus(); return; }
-        location.href = b.getAttribute("data-href");
+        if (!picked) pick(b);
       };
     });
-    $("#btn-change-name").onclick = function () { $("#name").value = G.getPlayer(); show("view-name"); };
+    $("#btn-go").onclick = function () { if (picked) location.href = picked.getAttribute("data-href"); };
+    $("#btn-other").onclick = function () { unpick(); halves[0].focus(); };
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && picked) unpick(); });
+    $("#btn-home").onclick = function () { $("#name").value = ""; show("view-name"); };
     $("#btn-records").onclick = function () { backTo = "view-name"; show("view-records"); };
-    $("#btn-records-2").onclick = function () { backTo = "view-choose"; show("view-records"); };
     $("#btn-rec-back").onclick = function () { show(backTo); };
 
     function segment(id, set) {
