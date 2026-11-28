@@ -11,23 +11,32 @@
     body.index { background: var(--paper); }
 
     /* 두 게임이 반씩 차지하는 무대 */
-    .split { position: fixed; inset: 0; display: grid; grid-template-columns: 1fr 1fr; }
+    .split { position: fixed; inset: 0; display: grid; grid-template-columns: 1fr 1fr; transition: grid-template-columns .7s cubic-bezier(.7, 0, .2, 1); }
     .half {
-      position: relative; border: 0; margin: 0; padding: 7vh 5vw;
-      display: flex; flex-direction: column; justify-content: flex-start; gap: .6rem;
-      text-align: left; color: #fff; overflow: hidden;
+      position: relative; border: 0; margin: 0; padding: 0; min-width: 0;
+      color: #fff; overflow: hidden; cursor: default;
       background-image: radial-gradient(rgba(255, 255, 255, .16) 1.4px, transparent 1.5px);
       background-size: 24px 24px;
-      cursor: default;
+      transition: filter .2s ease;
     }
     .half.who { background-color: var(--teal); }
-    .half.data { background-color: var(--coral); text-align: right; align-items: flex-end; }
+    .half.data { background-color: var(--coral); }
     .half + .half { border-left: var(--line) solid var(--ink); }
+
+    /* 제목·설명 묶음: 평소엔 위쪽 모서리, 고르면 가운데로 이동 */
+    .half-inner {
+      position: absolute; top: 7vh; width: min(40vw, 620px);
+      display: flex; flex-direction: column; gap: .6rem;
+      transition: left .7s cubic-bezier(.7, 0, .2, 1), right .7s cubic-bezier(.7, 0, .2, 1), top .7s cubic-bezier(.7, 0, .2, 1), transform .7s cubic-bezier(.7, 0, .2, 1), opacity .3s ease .45s;
+    }
+    .half.who .half-inner { left: 5vw; align-items: flex-start; text-align: left; }
+    .half.data .half-inner { right: 5vw; align-items: flex-end; text-align: right; }
     .half .unit { font-weight: 600; opacity: .9; font-size: 1.05em; }
     .half h2 {
-      font-family: var(--display); font-weight: 400; margin: 0;
+      font-family: var(--display); font-weight: 400; margin: 0; white-space: nowrap;
       font-size: clamp(3rem, 6.2vw, 6.6rem); line-height: .95; letter-spacing: -.02em;
       text-shadow: 5px 5px 0 var(--ink);
+      transition: font-size .7s cubic-bezier(.7, 0, .2, 1);
     }
     .half .desc { max-width: 24em; font-size: 1.1em; font-weight: 500; margin: .4rem 0 0; }
     .half .facts { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .8rem; }
@@ -36,7 +45,8 @@
 
     /* 게임별 TOP 3 순위표 */
     .podium {
-      margin-top: 1.4rem; width: min(380px, 100%);
+      margin-top: 1.4rem; width: min(380px, 100%); max-height: 20rem; overflow: hidden;
+      transition: opacity .25s ease, max-height .5s ease, margin .5s ease, padding .5s ease, border-width .5s ease;
       background: var(--paper); color: var(--ink);
       border: var(--line) solid var(--ink); border-radius: var(--r-card); box-shadow: var(--shadow);
       padding: .8rem 1rem .7rem; text-align: left;
@@ -60,31 +70,55 @@
     .choosing .half:hover { filter: brightness(1.06); }
     .choosing .half:focus-visible { outline: 6px solid var(--marker); outline-offset: -10px; }
 
-    /* 고른 쪽이 화면 전체로 펼쳐짐 */
-    .split { transition: grid-template-columns .65s cubic-bezier(.7, 0, .2, 1); }
-    .half { min-width: 0; transition: padding .65s cubic-bezier(.7, 0, .2, 1), filter .2s ease; }
-    .half > * { transition: opacity .3s ease .45s; }
-    .half h2 { white-space: nowrap; }
-    .split.pick-who { grid-template-columns: 1fr 0fr; }
-    .split.pick-data { grid-template-columns: 0fr 1fr; }
-    .split.pick-who .half.data, .split.pick-data .half.who { padding-left: 0; padding-right: 0; border: 0; }
-    .split.pick-who .half.data > *, .split.pick-data .half.who > * { opacity: 0; transition-delay: 0s; transition-duration: .15s; }
-    .split[class*="pick-"] .half { cursor: default; filter: none; }
+    /* 고른 쪽이 화면 전체로 펼쳐지고, 반대쪽은 좁은 띠로 남음 */
+    .split.pick-who { grid-template-columns: 1fr .085fr; }
+    .split.pick-data { grid-template-columns: .085fr 1fr; }
 
-    .start-wrap { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; align-content: center; gap: 1.2rem; pointer-events: none; }
+    /* 고른 쪽: 제목·설명이 가운데로, 순위표는 접힘 */
+    .split.pick-who .half.who .half-inner,
+    .split.pick-data .half.data .half-inner { top: 40%; align-items: center; text-align: center; }
+    .split.pick-who .half.who .half-inner { left: 50%; transform: translate(-50%, -50%); }
+    .split.pick-data .half.data .half-inner { right: 50%; transform: translate(50%, -50%); }
+    .split[class*="pick-"] .half h2 { font-size: clamp(4rem, 8.5vw, 9rem); }
+    .split[class*="pick-"] .half .facts { justify-content: center; }
+    .split[class*="pick-"] .podium { opacity: 0; max-height: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; border-width: 0; }
+
+    /* 반대쪽 띠: 내용은 숨기고 세로 이름만 */
+    .split.pick-who .half.data .half-inner,
+    .split.pick-data .half.who .half-inner { opacity: 0; transition-delay: 0s; transition-duration: .15s; }
+    .strip-label {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      writing-mode: vertical-rl; font-family: var(--display); font-size: 1.9em; letter-spacing: .05em;
+      text-shadow: 3px 3px 0 var(--ink);
+      opacity: 0; pointer-events: none; transition: opacity .25s ease;
+    }
+    .strip-label small { font-family: var(--body); font-size: .45em; font-weight: 700; margin-top: .8em; text-shadow: none; opacity: .9; }
+    .split.pick-who .half.data .strip-label,
+    .split.pick-data .half.who .strip-label { opacity: 1; transition-delay: .5s; }
+    .split.pick-who .half.data, .split.pick-data .half.who { cursor: pointer; }
+    .split.pick-who .half.data:hover, .split.pick-data .half.who:hover { filter: brightness(1.1); }
+    .split.pick-who .half.who, .split.pick-data .half.data { cursor: default; filter: none; }
+
+    /* 게임 시작 버튼: 고른 쪽의 아래 가운데 */
+    .start-wrap {
+      position: fixed; top: 0; bottom: 0; left: 0; right: 0; z-index: 5;
+      display: grid; justify-items: center; align-content: end; padding-bottom: 11vh;
+      pointer-events: none;
+    }
+    .start-wrap.for-who { right: 7.8%; }
+    .start-wrap.for-data { left: 7.8%; }
     .start-wrap > * { pointer-events: auto; }
     .start-big {
-      font-family: var(--display); font-weight: 400; font-size: clamp(3rem, 6vw, 5.6rem); line-height: 1;
+      font-family: var(--display); font-weight: 400; font-size: clamp(2.6rem, 4.6vw, 4.4rem); line-height: 1;
       color: var(--ink); background: var(--paper);
-      border: 5px solid var(--ink); border-radius: 22px; padding: .35em 1em .4em;
-      box-shadow: 12px 12px 0 var(--ink);
-      animation: start-in .5s cubic-bezier(.2, 1.4, .4, 1) .45s both;
+      border: 5px solid var(--ink); border-radius: 20px; padding: .35em 1.1em .4em;
+      box-shadow: 10px 10px 0 var(--ink);
+      animation: start-in .5s cubic-bezier(.2, 1.4, .4, 1) .55s both;
       transition: transform .12s ease, box-shadow .12s ease;
     }
-    .start-big:hover { transform: translate(-3px, -3px); box-shadow: 15px 15px 0 var(--ink); }
-    .start-big:active { transform: translate(12px, 12px); box-shadow: 0 0 0 var(--ink); }
+    .start-big:hover { transform: translate(-3px, -3px); box-shadow: 13px 13px 0 var(--ink); }
+    .start-big:active { transform: translate(10px, 10px); box-shadow: 0 0 0 var(--ink); }
     .start-big:focus-visible { outline: 6px solid var(--marker); outline-offset: 6px; }
-    .start-other { animation: start-in .4s ease .7s both; }
     @keyframes start-in { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
 
     .home-btn {
@@ -170,18 +204,24 @@
     <!-- 두 게임 무대 (이름 입력 땐 배경, 게임 선택 땐 큰 버튼) -->
     <div class="split" id="split">
       <button class="half who" type="button" data-href="who.html" tabindex="-1">
+        <span class="strip-label">누구일까요?<small>눌러서 바꾸기</small></span>
+        <span class="half-inner">
         <span class="unit">문제 추상화</span>
         <h2>누구일까요?</h2>
         <p class="desc">영상 속 친구들이 한 물건의 핵심기능을 몸·표정·소리로 표현해요. 무슨 물건일까요?</p>
         <div class="facts"><span>영상 3개 동시 재생</span><span>힌트 3개</span><span>40점 만점</span></div>
         <div class="podium" data-game="who"></div>
+        </span>
       </button>
       <button class="half data" type="button" data-href="data-quiz.html" tabindex="-1">
+        <span class="strip-label">데이터 연상퀴즈<small>눌러서 바꾸기</small></span>
+        <span class="half-inner">
         <span class="unit">디지털 데이터 표현 방법</span>
         <h2>데이터<br>연상퀴즈</h2>
         <p class="desc">문자·소리·이미지·동작을 함께 살펴보고 공통으로 떠오르는 제시어를 맞혀요.</p>
         <div class="facts"><span>데이터 4종</span><span>힌트 2개</span><span>30점 만점</span></div>
         <div class="podium" data-game="data"></div>
+        </span>
       </button>
     </div>
 
@@ -209,7 +249,6 @@
       </button>
       <div class="start-wrap" id="start-wrap" hidden>
         <button class="start-big" type="button" id="btn-go">게임 시작!</button>
-        <button class="btn start-other" type="button" id="btn-other">다른 게임 고르기</button>
       </div>
     </section>
 
@@ -289,6 +328,7 @@
       $("#split").classList.remove("pick-who", "pick-data");
       $("#split").classList.add("pick-" + game);
       $(".mini-tag").hidden = true;
+      $("#start-wrap").className = "start-wrap for-" + game;
       $("#start-wrap").hidden = false;
       setTimeout(function () { $("#btn-go").focus(); }, 500);
     }
@@ -301,11 +341,10 @@
     Array.prototype.forEach.call(halves, function (b) {
       b.onclick = function () {
         if (!document.body.classList.contains("choosing")) { $("#name").focus(); return; }
-        if (!picked) pick(b);
+        if (picked !== b) pick(b);
       };
     });
     $("#btn-go").onclick = function () { if (picked) location.href = picked.getAttribute("data-href"); };
-    $("#btn-other").onclick = function () { unpick(); halves[0].focus(); };
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && picked) unpick(); });
     $("#btn-home").onclick = function () { $("#name").value = ""; show("view-name"); };
     $("#btn-records").onclick = function () { backTo = "view-name"; show("view-records"); };
