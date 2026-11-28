@@ -42,6 +42,27 @@
     }
     .half.data .play-cta { align-self: flex-end; }
 
+    /* 게임별 TOP 3 순위표 */
+    .podium {
+      margin-top: 1.4rem; width: min(380px, 100%);
+      background: var(--paper); color: var(--ink);
+      border: var(--line) solid var(--ink); border-radius: var(--r-card); box-shadow: var(--shadow);
+      padding: .8rem 1rem .7rem; text-align: left;
+    }
+    .half.who .podium { transform: rotate(-1.5deg); }
+    .half.data .podium { transform: rotate(1.5deg); }
+    .podium h3 { margin: 0 0 .4rem; font-family: var(--display); font-weight: 400; font-size: 1.35em; line-height: 1.1; }
+    .podium ol { list-style: none; margin: 0; padding: 0; }
+    .podium li { display: grid; grid-template-columns: 2em 1fr auto; align-items: center; gap: .5rem; padding: .3rem 0; border-top: 2px solid #eef0f5; }
+    .podium li:first-child { border-top: 0; }
+    .podium .medal { font-size: 1.35em; line-height: 1; }
+    .podium .who-name { font-weight: 700; font-size: 1.1em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .podium .pts { font-family: var(--display); font-size: 1.3em; font-variant-numeric: tabular-nums; }
+    .podium .pts small { font-family: var(--body); font-size: .6em; color: var(--ink-2); margin-left: .15em; }
+    .podium li.empty .who-name { color: var(--ink-3); font-weight: 500; }
+    .podium li.first { background: linear-gradient(transparent 18%, var(--marker) 18%, var(--marker) 82%, transparent 82%); }
+    .podium .invite { margin: .45rem 0 0; font-size: .88em; font-weight: 600; color: var(--ink-2); }
+
     /* 게임 선택 단계에서는 각 반쪽이 큰 버튼 */
     .choosing .half { cursor: pointer; transition: filter .2s ease; }
     .choosing .half:hover { filter: brightness(1.06); }
@@ -127,6 +148,7 @@
         <h2>누구일까요?</h2>
         <p class="desc">영상 속 친구들이 한 물건의 핵심기능을 몸·표정·소리로 표현해요. 무슨 물건일까요?</p>
         <div class="facts"><span>영상 3개 동시 재생</span><span>힌트 3개</span><span>40점 만점</span></div>
+        <div class="podium" data-game="who"></div>
         <span class="play-cta">이 게임 하기</span>
       </button>
       <button class="half data" type="button" data-href="data-quiz.html" tabindex="-1">
@@ -134,6 +156,7 @@
         <h2>데이터<br>연상퀴즈</h2>
         <p class="desc">문자·소리·이미지·동작을 함께 살펴보고 공통으로 떠오르는 제시어를 맞혀요.</p>
         <div class="facts"><span>데이터 4종</span><span>힌트 2개</span><span>30점 만점</span></div>
+        <div class="podium" data-game="data"></div>
         <span class="play-cta">이 게임 하기</span>
       </button>
     </div>
@@ -280,8 +303,40 @@
     }
 
     $("#btn-rec-clear").onclick = function () {
-      if (confirm("이 PC에 저장된 기록을 모두 지울까요? 지운 기록은 되돌릴 수 없어요.")) { G.clearRecords(); renderRecords(); }
+      if (confirm("이 PC에 저장된 기록을 모두 지울까요? 지운 기록은 되돌릴 수 없어요.")) { G.clearRecords(); renderRecords(); renderPodiums(); }
     };
+
+    // 메인 화면 TOP 3 (한 사람은 최고 기록 1개만)
+    function renderPodiums() {
+      var all = G.loadRecords();
+      Array.prototype.forEach.call(document.querySelectorAll(".podium"), function (box) {
+        var game = box.getAttribute("data-game");
+        var best = {};
+        all.forEach(function (r) {
+          if (r.game !== game) return;
+          var b = best[r.name];
+          if (!b || r.score > b.score || (r.score === b.score && r.at < b.at)) best[r.name] = r;
+        });
+        var top = Object.keys(best).map(function (k) { return best[k]; })
+          .sort(function (a, b) { return b.score - a.score || a.at.localeCompare(b.at); })
+          .slice(0, 3);
+        box.innerHTML = "";
+        box.appendChild(G.el("h3", null, "명예의 전당 TOP 3"));
+        var ol = G.el("ol");
+        for (var i = 0; i < 3; i++) {
+          var r = top[i], li = G.el("li", r ? (i === 0 ? "first" : "") : "empty");
+          li.appendChild(G.el("span", "medal", ["🥇", "🥈", "🥉"][i]));
+          li.appendChild(G.el("span", "who-name", r ? r.name : "도전자를 기다려요"));
+          var p = G.el("span", "pts", r ? String(r.score) : "");
+          if (r) p.appendChild(G.el("small", null, "/ " + r.max));
+          li.appendChild(p);
+          ol.appendChild(li);
+        }
+        box.appendChild(ol);
+        box.appendChild(G.el("p", "invite", top.length < 3 ? "지금 도전하면 순위표에 이름이 올라가요." : "1등 기록에 도전해 보세요."));
+      });
+    }
+    renderPodiums();
 
     if (location.hash === "#choose" && G.getPlayer()) {
       $("#hello-name").textContent = G.getPlayer();
