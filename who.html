@@ -11,11 +11,12 @@
     .who-col .card { flex: 1; min-height: 28vh; max-height: 58vh; }
     .who-col video { position: absolute; inset: 0; }
     .sound-btn {
-      position: absolute; right: .7rem; bottom: .7rem; z-index: 2;
-      border: 0; border-radius: 999px; padding: .35em .9em; font-weight: 800;
-      background: rgba(31, 42, 46, .82); color: #fff;
+      position: absolute; right: .65rem; bottom: .65rem; z-index: var(--z-label);
+      border: 2px solid var(--ink); border-radius: var(--r-tag); padding: .2em .75em; font-weight: 700; font-size: .9em;
+      background: var(--paper); color: var(--ink); box-shadow: 2px 2px 0 var(--ink);
     }
-    .sound-btn.on { background: var(--yellow); color: var(--ink); }
+    .sound-btn:hover { background: var(--accent-pale); }
+    .sound-btn.on { background: var(--marker); }
     .who-col .hint { min-height: 6.2em; }
     .bottom { display: grid; gap: .5rem; }
   </style>
@@ -64,7 +65,7 @@
           <span class="sep"></span>
           <span class="host-label">진행자</span>
           <button class="btn btn-small" type="button" id="btn-host-ok" title="말로 맞혔을 때 정답으로 처리">✔ 정답 처리</button>
-          <button class="btn btn-small" type="button" id="btn-skip">다음 문제 →</button>
+          <button class="btn btn-small" type="button" id="btn-skip">다음 문제</button>
         </div>
       </div>
     </section>
@@ -101,7 +102,7 @@
       <h3>이 물건의 핵심기능</h3>
       <ul class="summary" id="r-summary"></ul>
       <div class="concept">💡 <b>기능 추상화</b> — 복잡한 물건에서 꼭 필요한 핵심기능만 뽑아 단순하게 나타내는 것. 세 가지 기능만으로도 물건을 알아볼 수 있었죠?</div>
-      <div class="actions"><button class="btn btn-primary btn-big" type="button" id="btn-next">다음 문제 →</button></div>
+      <div class="actions"><button class="btn btn-primary btn-big" type="button" id="btn-next">다음 문제</button></div>
     </div>
   </div>
 
@@ -250,7 +251,7 @@
       $("#score").textContent = score;
       ok ? G.sfx.correct() : G.sfx.reveal();
 
-      $("#r-verdict").textContent = ok ? (hintsUsed === 0 ? "🎉 힌트 없이 정답!" : "🎉 정답이에요!") : "정답은…";
+      $("#r-verdict").textContent = ok ? (hintsUsed === 0 ? "한 번에 정답" : "정답") : "정답 공개";
       $("#r-verdict").className = "verdict " + (ok ? "good" : "bad");
       $("#r-answer").textContent = item.answer;
       $("#r-points").textContent = ok ? "+" + pts + "점 (힌트 " + hintsUsed + "개 사용)" : "0점";
@@ -261,7 +262,7 @@
         var d = G.el("span"); d.appendChild(G.el("b", null, fn.name + " — ")); d.appendChild(document.createTextNode(fn.hint));
         li.appendChild(d); ul.appendChild(li);
       });
-      $("#btn-next").textContent = idx + 1 < list.length ? "다음 문제 →" : "최종 결과 보기 →";
+      $("#btn-next").textContent = idx + 1 < list.length ? "다음 문제" : "최종 결과 보기";
       $("#overlay").hidden = false;
       setTimeout(function () { $("#btn-next").focus(); }, 50);
     }

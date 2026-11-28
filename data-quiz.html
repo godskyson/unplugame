@@ -10,18 +10,20 @@
     .data-grid {
       flex: 1; min-width: 0;
       display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr));
-      gap: 1rem; height: calc(100vh - 6.2rem); min-height: 480px;
+      gap: 1.2rem; height: calc(100dvh - 8rem); min-height: 480px;
     }
     .data-grid .card { min-height: 0; display: grid; place-items: center; }
     .data-grid img, .data-grid video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; }
     .text-clue {
-      font-size: clamp(2rem, 4.2vw, 4.6rem); font-weight: 900; letter-spacing: -.03em; text-align: center;
-      padding: 1rem 1.5rem; line-height: 1.25;
+      font-family: var(--display); font-weight: 400;
+      font-size: clamp(2.4rem, 4.6vw, 5rem); letter-spacing: -.01em; text-align: center;
+      padding: 1rem 1.5rem; line-height: 1.15;
     }
-    .text-clue .tag { color: var(--accent); }
+    .text-clue .tag { color: var(--accent); display: inline-block; }
     .sound-box { display: grid; place-items: center; gap: 1rem; }
     .eq { display: flex; gap: .45rem; align-items: flex-end; height: 5.5rem; }
-    .eq i { width: 1.1rem; height: 20%; border-radius: 6px; background: var(--accent); opacity: .35; transition: height .2s; }
+    .eq i { width: 1.1rem; height: 20%; border-radius: 4px; background: var(--ink); opacity: .25; }
+    .sound-box.playing .eq i { background: var(--accent); }
     .sound-box.playing .eq i { opacity: 1; animation: eq .7s ease-in-out infinite alternate; }
     .eq i:nth-child(2) { animation-delay: -.2s !important; } .eq i:nth-child(3) { animation-delay: -.45s !important; }
     .eq i:nth-child(4) { animation-delay: -.1s !important; } .eq i:nth-child(5) { animation-delay: -.6s !important; }
@@ -29,14 +31,14 @@
     @keyframes eq { from { height: 15%; } to { height: 100%; } }
 
     .side { width: clamp(320px, 30vw, 520px); flex: none; display: flex; flex-direction: column; gap: .9rem; }
-    .topic { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1rem 1.2rem; }
-    .topic small { color: var(--ink-2); font-weight: 700; }
-    .topic div { font-size: 1.7em; font-weight: 900; color: var(--accent-ink); }
+    .topic { display: flex; align-items: baseline; gap: .8rem; padding: .2rem 0 .6rem; border-bottom: var(--line) solid var(--ink); }
+    .topic small { font-weight: 700; color: var(--ink-2); }
+    .topic div { font-family: var(--display); font-size: 2.1em; line-height: 1; color: var(--accent-deep); }
     .side .hint { min-height: 5.2em; }
     .side .answer-form { flex-direction: column; }
     .side .tools .btn { flex: 1; }
     .side .spacer { flex: 1; }
-    .host-row { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; border-top: 2px dashed var(--line); padding-top: .7rem; }
+    .host-row { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; border-top: 2px dashed var(--ink-3); padding-top: .7rem; }
     @media (max-width: 1000px) {
       .data-play { flex-direction: column; }
       .data-grid { height: 70vh; }
@@ -108,7 +110,7 @@
         <div class="host-row">
           <span class="host-label">진행자</span>
           <button class="btn btn-small" type="button" id="btn-host-ok" title="말로 맞혔을 때 정답으로 처리">✔ 정답 처리</button>
-          <button class="btn btn-small" type="button" id="btn-skip">다음 문제 →</button>
+          <button class="btn btn-small" type="button" id="btn-skip">다음 문제</button>
         </div>
       </aside>
     </section>
@@ -145,7 +147,7 @@
       <h3>제시어를 나타낸 4가지 데이터</h3>
       <ul class="summary" id="r-summary"></ul>
       <div class="concept">💡 <b>비정형 데이터</b> — 글·소리·이미지·영상처럼 정해진 형식이 없는 데이터도 의미를 담고 있어요. 여러 종류의 데이터를 함께 보면 대상을 더 입체적으로 파악할 수 있답니다.</div>
-      <div class="actions"><button class="btn btn-primary btn-big" type="button" id="btn-next">다음 문제 →</button></div>
+      <div class="actions"><button class="btn btn-primary btn-big" type="button" id="btn-next">다음 문제</button></div>
     </div>
   </div>
 
@@ -270,7 +272,7 @@
       $("#score").textContent = score;
       ok ? G.sfx.correct() : G.sfx.reveal();
 
-      $("#r-verdict").textContent = ok ? (hintsUsed === 0 ? "🎉 힌트 없이 정답!" : "🎉 정답이에요!") : "정답은…";
+      $("#r-verdict").textContent = ok ? (hintsUsed === 0 ? "한 번에 정답" : "정답") : "정답 공개";
       $("#r-verdict").className = "verdict " + (ok ? "good" : "bad");
       $("#r-answer").textContent = item.answer;
       $("#r-points").textContent = ok ? "+" + pts + "점 (힌트 " + hintsUsed + "개 사용)" : "0점";
@@ -287,7 +289,7 @@
         li.appendChild(G.el("span", null, r[1]));
         ul.appendChild(li);
       });
-      $("#btn-next").textContent = idx + 1 < list.length ? "다음 문제 →" : "최종 결과 보기 →";
+      $("#btn-next").textContent = idx + 1 < list.length ? "다음 문제" : "최종 결과 보기";
       $("#overlay").hidden = false;
       setTimeout(function () { $("#btn-next").focus(); }, 50);
     }

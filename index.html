@@ -3,114 +3,192 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="언플러그드 체험부스 웹 퀴즈: 누구일까요? · 데이터 연상퀴즈">
   <title>언플러그드 체험부스</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='5' width='26' height='22' rx='4' fill='%23fff' stroke='%231e2340' stroke-width='3'/%3E%3Ctext x='16' y='23' font-size='17' text-anchor='middle' font-weight='900' fill='%231e2340'%3E%3F%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="assets/style.css">
   <style>
-    .name-box { width: min(620px, 100%); display: grid; gap: 1rem; }
-    .name-box .input { text-align: center; font-size: 1.8em; padding: .55em 1em; }
-    .name-actions { display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; }
-    .hello { font-size: 1.4em; font-weight: 800; margin: 0 0 1.4rem; }
-    .hello b { color: var(--accent); }
-    .menu .game-card { border: 0; padding: 0; font: inherit; cursor: pointer; }
-    .back-row { margin-top: 1.8rem; display: flex; gap: .6rem; justify-content: center; }
+    body.index { background: var(--paper); }
 
-    /* 기록 보기 */
-    .records { width: min(1100px, 100%); }
-    .rec-bar { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
-    .seg { display: inline-flex; background: var(--card); border-radius: 999px; padding: .25rem; box-shadow: inset 0 0 0 2px var(--line); }
-    .seg button { border: 0; background: none; border-radius: 999px; padding: .45em 1.1em; font-weight: 800; color: var(--ink-2); }
-    .seg button.on { background: var(--accent); color: #fff; }
-    .rec-table-wrap { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); max-height: 60vh; overflow: auto; }
-    table.rec { width: 100%; border-collapse: collapse; text-align: left; }
-    .rec th, .rec td { padding: .75rem 1rem; border-bottom: 1px solid var(--paper-2); white-space: nowrap; }
-    .rec th { position: sticky; top: 0; background: var(--card); color: var(--ink-2); font-size: .9em; z-index: 1; }
+    /* 두 게임이 반씩 차지하는 무대 */
+    .split { position: fixed; inset: 0; display: grid; grid-template-columns: 1fr 1fr; }
+    .half {
+      position: relative; border: 0; margin: 0; padding: 7vh 5vw;
+      display: flex; flex-direction: column; justify-content: flex-start; gap: .6rem;
+      text-align: left; color: #fff; overflow: hidden;
+      background-image: radial-gradient(rgba(255, 255, 255, .16) 1.4px, transparent 1.5px);
+      background-size: 24px 24px;
+      cursor: default;
+    }
+    .half.who { background-color: var(--teal); }
+    .half.data { background-color: var(--coral); text-align: right; align-items: flex-end; }
+    .half + .half { border-left: var(--line) solid var(--ink); }
+    .half .unit { font-weight: 600; opacity: .9; font-size: 1.05em; }
+    .half h2 {
+      font-family: var(--display); font-weight: 400; margin: 0;
+      font-size: clamp(3rem, 6.2vw, 6.6rem); line-height: .95; letter-spacing: -.02em;
+      text-shadow: 5px 5px 0 var(--ink);
+    }
+    .half .desc { max-width: 24em; font-size: 1.1em; font-weight: 500; margin: .4rem 0 0; }
+    .half .facts { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .8rem; }
+    .half.data .facts { justify-content: flex-end; }
+    .half .facts span { border: 2px solid rgba(255, 255, 255, .85); border-radius: var(--r-tag); padding: .1em .6em; font-weight: 600; font-size: .9em; }
+    .half .play-cta {
+      margin-top: auto; align-self: flex-start;
+      font-family: var(--display); font-size: 1.8em; color: var(--ink);
+      background: var(--paper); border: var(--line) solid var(--ink); border-radius: var(--r-inner);
+      padding: .25em .9em; box-shadow: var(--shadow);
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .half.data .play-cta { align-self: flex-end; }
+
+    /* 게임 선택 단계에서는 각 반쪽이 큰 버튼 */
+    .choosing .half { cursor: pointer; transition: filter .2s ease; }
+    .choosing .half:hover { filter: brightness(1.06); }
+    .choosing .half:hover .play-cta { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--ink); }
+    .choosing .half:active .play-cta { transform: translate(6px, 6px); box-shadow: 0 0 0 var(--ink); }
+    .choosing .half:focus-visible { outline: 6px solid var(--marker); outline-offset: -10px; }
+    .naming .half .play-cta { visibility: hidden; }
+
+    /* 이름표 스티커 */
+    .layer { position: relative; z-index: 3; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 2rem 1.5rem 3rem; pointer-events: none; }
+    .layer > * { pointer-events: auto; }
+    .tag-sticker {
+      width: min(560px, 92vw);
+      background: var(--paper); border: var(--line) solid var(--ink); border-radius: 22px;
+      box-shadow: 10px 10px 0 var(--ink);
+      overflow: hidden; transform: rotate(-2deg);
+      text-align: center;
+    }
+    .tag-sticker header { background: var(--ink); color: #fff; padding: .9rem 1rem .6rem; }
+    .tag-sticker header strong { display: block; font-family: var(--display); font-weight: 400; font-size: 2.6em; line-height: 1; }
+    .tag-sticker header span { font-weight: 600; opacity: .85; }
+    .tag-sticker form { padding: 1.4rem 1.6rem 1.5rem; display: grid; gap: .3rem; }
+    .tag-sticker .input {
+      border: 0; border-bottom: var(--line) solid var(--ink); border-radius: 0; box-shadow: none;
+      text-align: center; font-family: var(--display); font-weight: 400; font-size: 2.6em; padding: .1em .2em;
+    }
+    .tag-sticker .input::placeholder { font-family: var(--body); font-size: .45em; font-weight: 500; }
+    .tag-sticker .input:focus-visible { outline: 0; background: linear-gradient(transparent 55%, var(--marker) 55%); }
+    .tag-sticker .feedback { min-height: 1.5em; font-size: .95em; }
+    .name-actions { display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; margin-top: 1.6rem; }
+    .credit { margin: 1.8rem 0 0; font-size: .82em; color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: var(--r-tag); padding: .3em .9em; }
+
+    /* 선택 단계: 작은 이름표가 위쪽 가운데에 붙음 */
+    .mini-tag {
+      position: fixed; top: 1.4rem; left: 50%; z-index: 4; transform: translateX(-50%) rotate(-2deg);
+      background: var(--paper); border: var(--line) solid var(--ink); border-radius: 14px; box-shadow: var(--shadow);
+      display: flex; align-items: center; gap: .9rem; padding: .45rem .6rem .45rem 1.1rem;
+    }
+    .mini-tag span { font-weight: 600; color: var(--ink-2); }
+    .mini-tag strong { font-family: var(--display); font-weight: 400; font-size: 1.7em; line-height: 1; }
+    .choose-bar { position: fixed; bottom: 1.6rem; left: 50%; transform: translateX(-50%); z-index: 4; display: flex; gap: .7rem; }
+
+    /* 기록 보기: 점수판 */
+    #view-records { position: relative; z-index: 5; background-color: var(--paper); background-image: radial-gradient(rgba(30, 35, 64, .08) 1.2px, transparent 1.3px); background-size: 22px 22px; min-height: 100dvh; justify-content: flex-start; padding-top: 3rem; }
+    .records { width: min(1100px, 100%); text-align: left; }
+    .records h1 { font-family: var(--display); font-weight: 400; font-size: clamp(2.6rem, 5vw, 4.2rem); line-height: 1; margin: 0 0 1.4rem; }
+    .rec-bar { display: flex; gap: .7rem; flex-wrap: wrap; align-items: center; margin-bottom: 1.1rem; }
+    .seg { display: inline-flex; border: 2px solid var(--ink); border-radius: var(--r-inner); overflow: hidden; background: var(--paper); }
+    .seg button { border: 0; background: none; padding: .45em 1em; font-weight: 600; color: var(--ink-2); }
+    .seg button + button { border-left: 2px solid var(--ink); }
+    .seg button.on { background: var(--ink); color: #fff; }
+    .rec-count { margin-left: auto; font-weight: 600; color: var(--ink-2); }
+    .rec-table-wrap { background: var(--paper); border: var(--line) solid var(--ink); border-radius: var(--r-card); box-shadow: var(--shadow); max-height: 62vh; overflow: auto; }
+    table.rec { width: 100%; border-collapse: collapse; }
+    .rec th, .rec td { padding: .75rem 1.1rem; border-bottom: 2px solid #eef0f5; white-space: nowrap; text-align: left; }
+    .rec th { position: sticky; top: 0; background: var(--paper); font-size: .85em; color: var(--ink-2); border-bottom: var(--line) solid var(--ink); z-index: 1; }
     .rec td.num { font-variant-numeric: tabular-nums; }
-    .rec .medal { font-size: 1.2em; }
-    .rec .gname { font-weight: 800; border-radius: 999px; padding: .1em .7em; font-size: .85em; color: #fff; }
-    .rec .gname.who { background: #1f9e94; }
-    .rec .gname.data { background: #e2677a; }
-    .rec tr.top td { font-weight: 800; }
-    .rec-empty { padding: 3rem 1rem; text-align: center; color: var(--ink-2); }
+    .rec td.rank { font-family: var(--display); font-size: 1.4em; width: 3.5em; }
+    .rec td.name { font-weight: 700; font-size: 1.1em; }
+    .rec td.score { font-family: var(--display); font-size: 1.35em; }
+    .rec td.score small { font-family: var(--body); font-size: .6em; color: var(--ink-2); margin-left: .2em; }
+    .rec tr.top td { background: #fffbe0; }
+    .rec .gname { font-weight: 700; font-size: .85em; border-radius: var(--r-tag); padding: .15em .6em; color: #fff; }
+    .rec .gname.who { background: var(--teal); }
+    .rec .gname.data { background: var(--coral); }
+    .rec-empty { padding: 3.5rem 1rem; text-align: center; color: var(--ink-2); font-weight: 600; }
+    .rec-actions { margin-top: 1.6rem; display: flex; gap: .7rem; align-items: center; }
+
+    @media (max-width: 900px) {
+      .split { position: static; grid-template-columns: 1fr; }
+      .half { min-height: 40vh; }
+      .half + .half { border-left: 0; border-top: var(--line) solid var(--ink); }
+      .layer { min-height: auto; }
+    }
   </style>
 </head>
-<body>
+<body class="index naming">
   <main class="app">
-    <!-- 1. 이름 입력 -->
-    <section class="screen center-screen" id="view-name">
-      <span class="kicker">언플러그드 체험 활동 · 웹앱</span>
-      <h1 class="hero-title">언플러그드 체험부스</h1>
-      <p class="hero-sub">누구일까요? · 데이터 연상퀴즈</p>
-      <form class="name-box" id="name-form" autocomplete="off">
-        <input class="input" id="name" maxlength="12" placeholder="이름(별명)을 적어 주세요" aria-label="이름">
-        <div class="feedback bad" id="name-msg" aria-live="polite"></div>
-        <div class="name-actions">
-          <button class="btn btn-primary btn-big" type="submit">게임 시작 →</button>
-          <button class="btn btn-big" type="button" id="btn-records">🏆 기록 보기</button>
-        </div>
-      </form>
-      <p class="footer-note">중등 EDAIN AI·정보교육 연구회(동작관악·남부) · 서울특별시교육청 『놀이로 경험하는 디지털 세상 - 언플러그드 학습가이드』 기반</p>
+    <!-- 두 게임 무대 (이름 입력 땐 배경, 게임 선택 땐 큰 버튼) -->
+    <div class="split" id="split">
+      <button class="half who" type="button" data-href="who.html" tabindex="-1">
+        <span class="unit">문제 추상화</span>
+        <h2>누구일까요?</h2>
+        <p class="desc">영상 속 친구들이 한 물건의 핵심기능을 몸·표정·소리로 표현해요. 무슨 물건일까요?</p>
+        <div class="facts"><span>영상 3개 동시 재생</span><span>힌트 3개</span><span>40점 만점</span></div>
+        <span class="play-cta">이 게임 하기</span>
+      </button>
+      <button class="half data" type="button" data-href="data-quiz.html" tabindex="-1">
+        <span class="unit">디지털 데이터 표현 방법</span>
+        <h2>데이터<br>연상퀴즈</h2>
+        <p class="desc">문자·소리·이미지·동작을 함께 살펴보고 공통으로 떠오르는 제시어를 맞혀요.</p>
+        <div class="facts"><span>데이터 4종</span><span>힌트 2개</span><span>30점 만점</span></div>
+        <span class="play-cta">이 게임 하기</span>
+      </button>
+    </div>
+
+    <!-- 1. 이름표 -->
+    <section class="layer" id="view-name">
+      <div class="tag-sticker">
+        <header><strong>안녕하세요</strong><span>제 이름은</span></header>
+        <form id="name-form" autocomplete="off">
+          <input class="input" id="name" maxlength="12" placeholder="이름이나 별명을 적어 주세요" aria-label="이름">
+          <div class="feedback bad" id="name-msg" aria-live="polite"></div>
+        </form>
+      </div>
+      <div class="name-actions">
+        <button class="btn btn-primary btn-big" type="submit" form="name-form" style="--accent: var(--ink)">게임 시작</button>
+        <button class="btn btn-big" type="button" id="btn-records">기록 보기</button>
+      </div>
+      <p class="credit">중등 EDAIN AI·정보교육 연구회(동작관악·남부) | 서울특별시교육청 「놀이로 경험하는 디지털 세상」 기반</p>
     </section>
 
     <!-- 2. 게임 선택 -->
-    <section class="screen center-screen" id="view-choose" hidden>
-      <p class="hello"><b id="hello-name"></b> 님, 어떤 게임에 도전할까요?</p>
-      <div class="menu">
-        <button class="game-card who" type="button" data-href="who.html">
-          <div class="band">
-            <small>문제 추상화</small>
-            <h2>누구일까요?</h2>
-          </div>
-          <div class="body">
-            <p>영상 3개 속 친구들이 한 물건의 <b>핵심기능</b>을 몸·표정·소리로 표현해요. 무슨 물건일까요?</p>
-            <div class="chips"><span class="chip">영상 3개 동시 재생</span><span class="chip">힌트 3개</span><span class="chip">10문제 · 40점</span></div>
-            <span class="go">시작하기 →</span>
-          </div>
-        </button>
-        <button class="game-card data" type="button" data-href="data-quiz.html">
-          <div class="band">
-            <small>디지털 데이터 표현 방법</small>
-            <h2>데이터 연상퀴즈</h2>
-          </div>
-          <div class="body">
-            <p><b>문자·소리·이미지·동작</b> 4가지 데이터를 함께 살펴보고 공통으로 떠오르는 제시어를 맞혀요.</p>
-            <div class="chips"><span class="chip">데이터 4종 동시 제시</span><span class="chip">힌트 2개</span><span class="chip">10문제 · 30점</span></div>
-            <span class="go">시작하기 →</span>
-          </div>
-        </button>
-      </div>
-      <div class="back-row">
-        <button class="btn" type="button" id="btn-change-name">← 이름 바꾸기</button>
-        <button class="btn" type="button" id="btn-records-2">🏆 기록 보기</button>
+    <section id="view-choose" hidden>
+      <div class="mini-tag"><span>참가자</span><strong id="hello-name"></strong><span>님, 게임을 골라 주세요</span></div>
+      <div class="choose-bar">
+        <button class="btn" type="button" id="btn-change-name">이름 바꾸기</button>
+        <button class="btn" type="button" id="btn-records-2">기록 보기</button>
       </div>
     </section>
 
     <!-- 3. 기록 보기 -->
     <section class="screen center-screen" id="view-records" hidden>
       <div class="records">
-        <h1 class="hero-title" style="font-size:clamp(2rem,4vw,3.4rem)">🏆 누적 기록</h1>
+        <h1>누적 기록</h1>
         <div class="rec-bar">
-          <div class="seg" id="seg-game">
+          <div class="seg" id="seg-game" role="group" aria-label="게임">
             <button type="button" data-v="all" class="on">전체</button>
             <button type="button" data-v="who">누구일까요?</button>
             <button type="button" data-v="data">데이터 연상퀴즈</button>
           </div>
-          <div class="seg" id="seg-sort">
+          <div class="seg" id="seg-sort" role="group" aria-label="정렬">
             <button type="button" data-v="score" class="on">점수순</button>
             <button type="button" data-v="recent">최신순</button>
           </div>
-          <span class="spacer" style="flex:1"></span>
-          <span class="host-label" id="rec-count"></span>
+          <span class="rec-count" id="rec-count"></span>
         </div>
         <div class="rec-table-wrap">
           <table class="rec">
             <thead><tr><th>순위</th><th>이름</th><th>게임</th><th>점수</th><th>맞힌 문제</th><th>일시</th></tr></thead>
             <tbody id="rec-body"></tbody>
           </table>
-          <div class="rec-empty" id="rec-empty" hidden>아직 기록이 없어요. 첫 번째 도전자가 되어 보세요!</div>
+          <div class="rec-empty" id="rec-empty" hidden>아직 기록이 없어요. 첫 번째 도전자가 되어 보세요.</div>
         </div>
-        <div class="back-row">
-          <button class="btn btn-primary" type="button" id="btn-rec-back">← 돌아가기</button>
-          <button class="btn btn-ghost btn-small" type="button" id="btn-rec-clear" title="진행자용">기록 전체 삭제</button>
+        <div class="rec-actions">
+          <button class="btn btn-primary" type="button" id="btn-rec-back" style="--accent: var(--ink)">돌아가기</button>
+          <button class="btn btn-ghost btn-small" type="button" id="btn-rec-clear">기록 전체 삭제 (진행자)</button>
         </div>
       </div>
     </section>
@@ -124,34 +202,45 @@
     var views = ["view-name", "view-choose", "view-records"];
     var backTo = "view-name";
     var filter = "all", sort = "score";
+    var halves = document.querySelectorAll(".half");
 
     function show(id) {
       views.forEach(function (v) { $("#" + v).hidden = v !== id; });
+      var choosing = id === "view-choose";
+      document.body.classList.toggle("choosing", choosing);
+      document.body.classList.toggle("naming", id === "view-name");
+      $("#split").hidden = id === "view-records";
+      Array.prototype.forEach.call(halves, function (h) {
+        h.tabIndex = choosing ? 0 : -1;
+        h.setAttribute("aria-hidden", choosing ? "false" : "true");
+      });
       if (id === "view-name") setTimeout(function () { $("#name").focus(); $("#name").select(); }, 30);
+      if (choosing) setTimeout(function () { halves[0].focus(); }, 30);
       if (id === "view-records") renderRecords();
     }
 
-    // 이름 입력 → 게임 선택
     // 새 참가자를 위해 처음에는 빈 칸, "이름 바꾸기"로 왔을 때만 기존 이름을 채움
     $("#name-form").addEventListener("submit", function (e) {
       e.preventDefault();
       var n = $("#name").value.trim();
-      if (!n) { $("#name-msg").textContent = "이름(별명)을 먼저 적어 주세요."; $("#name").focus(); return; }
+      if (!n) { $("#name-msg").textContent = "이름이나 별명을 먼저 적어 주세요."; $("#name").focus(); return; }
       $("#name-msg").textContent = "";
       G.setPlayer(n);
       $("#hello-name").textContent = n;
       show("view-choose");
     });
 
-    Array.prototype.forEach.call(document.querySelectorAll(".game-card"), function (b) {
-      b.onclick = function () { location.href = b.getAttribute("data-href"); };
+    Array.prototype.forEach.call(halves, function (b) {
+      b.onclick = function () {
+        if (!document.body.classList.contains("choosing")) { $("#name").focus(); return; }
+        location.href = b.getAttribute("data-href");
+      };
     });
     $("#btn-change-name").onclick = function () { $("#name").value = G.getPlayer(); show("view-name"); };
     $("#btn-records").onclick = function () { backTo = "view-name"; show("view-records"); };
     $("#btn-records-2").onclick = function () { backTo = "view-choose"; show("view-records"); };
     $("#btn-rec-back").onclick = function () { show(backTo); };
 
-    // 기록 표
     function segment(id, set) {
       Array.prototype.forEach.call(document.querySelectorAll("#" + id + " button"), function (b) {
         b.onclick = function () {
@@ -176,26 +265,24 @@
         var ratio = r.score / r.max;
         if (ratio !== prev) { rank = i + 1; prev = ratio; }
         var tr = G.el("tr");
-        var medal = sort === "score" ? (rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : rank) : i + 1;
+        var shown = sort === "score" ? rank : i + 1;
         if (sort === "score" && rank <= 3) tr.className = "top";
-        var td0 = G.el("td", "num"); td0.appendChild(G.el("span", typeof medal === "string" ? "medal" : null, String(medal)));
-        tr.appendChild(td0);
-        tr.appendChild(G.el("td", null, r.name));
+        tr.appendChild(G.el("td", "rank num", sort === "score" && rank <= 3 ? ["", "🥇", "🥈", "🥉"][rank] : String(shown)));
+        tr.appendChild(G.el("td", "name", r.name));
         var tdg = G.el("td"); tdg.appendChild(G.el("span", "gname " + r.game, G.GAME_NAMES[r.game] || r.game)); tr.appendChild(tdg);
-        tr.appendChild(G.el("td", "num", r.score + " / " + r.max));
+        var tds = G.el("td", "score num", String(r.score)); tds.appendChild(G.el("small", null, "/ " + r.max)); tr.appendChild(tds);
         tr.appendChild(G.el("td", "num", r.solved + " / " + r.total));
         tr.appendChild(G.el("td", "num", G.formatDate(r.at)));
         body.appendChild(tr);
       });
       $("#rec-empty").hidden = rows.length > 0;
-      $("#rec-count").textContent = "총 " + rows.length + "개 기록";
+      $("#rec-count").textContent = "기록 " + rows.length + "개";
     }
 
     $("#btn-rec-clear").onclick = function () {
-      if (confirm("이 PC에 저장된 기록을 모두 지울까요? 되돌릴 수 없어요.")) { G.clearRecords(); renderRecords(); }
+      if (confirm("이 PC에 저장된 기록을 모두 지울까요? 지운 기록은 되돌릴 수 없어요.")) { G.clearRecords(); renderRecords(); }
     };
 
-    // 게임을 마치고 "다른 게임"으로 돌아오면 바로 게임 선택 화면
     if (location.hash === "#choose" && G.getPlayer()) {
       $("#hello-name").textContent = G.getPlayer();
       show("view-choose");
