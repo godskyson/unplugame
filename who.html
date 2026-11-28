@@ -41,7 +41,7 @@
       <ol class="howto">
         <li><span class="step-no">1</span><b>영상 3개 동시 재생</b>친구들이 한 물건의 핵심기능을 몸·표정·소리로 하나씩 표현해요.</li>
         <li><span class="step-no">2</span><b>물건 이름 입력</b>세 단서를 종합해 떠오르는 물건 이름을 키보드로 입력해요.</li>
-        <li><span class="step-no">3</span><b>틀리면 힌트 공개</b>틀릴 때마다 영상 설명이 1번부터 하나씩 열려요. 힌트를 적게 쓸수록 점수가 높아요!</li>
+        <li><span class="step-no">3</span><b>틀리면 힌트 공개</b>틀릴 때마다 영상 설명이 1번부터 하나씩 열려요. 힌트를 다 열어도 모르겠으면 패스!</li>
       </ol>
       <div class="options">
         <label><input type="checkbox" id="opt-random" checked> 문제 순서 섞기</label>
@@ -61,11 +61,7 @@
         <div class="tools">
           <button class="btn btn-small" type="button" id="btn-hint">💡 힌트 보기</button>
           <button class="btn btn-small" type="button" id="btn-replay">↻ 영상 다시 재생</button>
-          <button class="btn btn-small" type="button" id="btn-giveup">정답 공개</button>
-          <span class="sep"></span>
-          <span class="host-label">진행자</span>
-          <button class="btn btn-small" type="button" id="btn-host-ok" title="말로 맞혔을 때 정답으로 처리">✔ 정답 처리</button>
-          <button class="btn btn-small" type="button" id="btn-skip">다음 문제</button>
+          <button class="btn btn-small btn-pass" type="button" id="btn-pass" disabled title="힌트를 모두 열면 누를 수 있어요">패스</button>
         </div>
       </div>
     </section>
@@ -142,6 +138,7 @@
       $("#feedback").textContent = ""; $("#feedback").className = "feedback";
       $("#answer").value = "";
       $("#btn-hint").disabled = false;
+      $("#btn-pass").disabled = true;
 
       var cols = $("#cols");
       stopVideos();
@@ -217,7 +214,7 @@
       videos.forEach(function (x) { x.card.classList.remove("highlight"); });
       o.card.classList.add("highlight");
       hintsUsed++;
-      if (hintsUsed >= MAX_HINTS) $("#btn-hint").disabled = true;
+      if (hintsUsed >= MAX_HINTS) { $("#btn-hint").disabled = true; $("#btn-pass").disabled = false; }
       G.sfx.hint();
       return true;
     }
@@ -238,7 +235,8 @@
         fb.textContent = "“" + val + "”은(는) 아니에요. 힌트 " + hintsUsed + "이(가) 열렸어요! 영상 " + hintsUsed + "을(를) 다시 살펴보세요.";
         input.select();
       } else {
-        finish(false);
+        fb.textContent = "“" + val + "”은(는) 아니에요. 힌트를 모두 열었어요. 다시 생각해 보거나 패스를 누르세요.";
+        input.select();
       }
     }
 
@@ -251,7 +249,7 @@
       $("#score").textContent = score;
       ok ? G.sfx.correct() : G.sfx.reveal();
 
-      $("#r-verdict").textContent = ok ? (hintsUsed === 0 ? "한 번에 정답" : "정답") : "정답 공개";
+      $("#r-verdict").textContent = ok ? (hintsUsed === 0 ? "한 번에 정답" : "정답") : "패스";
       $("#r-verdict").className = "verdict " + (ok ? "good" : "bad");
       $("#r-answer").textContent = item.answer;
       $("#r-points").textContent = ok ? "+" + pts + "점 (힌트 " + hintsUsed + "개 사용)" : "0점";
@@ -298,9 +296,7 @@
       $("#answer").focus();
     };
     $("#btn-replay").onclick = function () { playAllInSync(); $("#answer").focus(); };
-    $("#btn-giveup").onclick = function () { finish(false); };
-    $("#btn-host-ok").onclick = function () { finish(true); };
-    $("#btn-skip").onclick = function () { if (!finished) { finished = true; } next(); };
+    $("#btn-pass").onclick = function () { if (hintsUsed >= MAX_HINTS) finish(false); };
     $("#btn-next").onclick = next;
     $("#btn-full").onclick = G.toggleFullscreen;
   })();

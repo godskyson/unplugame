@@ -38,7 +38,6 @@
     .side .answer-form { flex-direction: column; }
     .side .tools .btn { flex: 1; }
     .side .spacer { flex: 1; }
-    .host-row { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; border-top: 2px dashed var(--ink-3); padding-top: .7rem; }
     @media (max-width: 1000px) {
       .data-play { flex-direction: column; }
       .data-grid { height: 70vh; }
@@ -66,7 +65,7 @@
       <ol class="howto">
         <li><span class="step-no">1</span><b>데이터 4종 동시 제시</b>📝 문자 · 🔊 소리 · 🖼️ 이미지 · 🎬 동작이 한꺼번에 나타나요.</li>
         <li><span class="step-no">2</span><b>제시어 입력</b>네 데이터에서 공통으로 떠오르는 낱말을 키보드로 입력해요.</li>
-        <li><span class="step-no">3</span><b>틀리면 힌트 공개</b>이미지 설명 → 동작 설명 순서로 힌트가 열려요. 힌트를 적게 쓸수록 점수가 높아요!</li>
+        <li><span class="step-no">3</span><b>틀리면 힌트 공개</b>이미지 설명 → 동작 설명 순서로 힌트가 열려요. 힌트를 다 열어도 모르겠으면 패스!</li>
       </ol>
       <div class="options">
         <label><input type="checkbox" id="opt-random" checked> 문제 순서 섞기</label>
@@ -104,14 +103,9 @@
         <div class="feedback" id="feedback" aria-live="polite"></div>
         <div class="tools">
           <button class="btn btn-small" type="button" id="btn-hint">💡 힌트 보기</button>
-          <button class="btn btn-small" type="button" id="btn-giveup">정답 공개</button>
+          <button class="btn btn-small btn-pass" type="button" id="btn-pass" disabled title="힌트를 모두 열면 누를 수 있어요">패스</button>
         </div>
         <span class="spacer"></span>
-        <div class="host-row">
-          <span class="host-label">진행자</span>
-          <button class="btn btn-small" type="button" id="btn-host-ok" title="말로 맞혔을 때 정답으로 처리">✔ 정답 처리</button>
-          <button class="btn btn-small" type="button" id="btn-skip">다음 문제</button>
-        </div>
       </aside>
     </section>
 
@@ -202,6 +196,7 @@
       $("#feedback").textContent = ""; $("#feedback").className = "feedback";
       $("#answer").value = "";
       $("#btn-hint").disabled = false;
+      $("#btn-pass").disabled = true;
       $("#topic-name").textContent = item.topic;
 
       // 문자: "#" 뒤 단어는 해시태그 색으로
@@ -237,7 +232,7 @@
       HINTS.forEach(function (x) { $(x.card).classList.remove("highlight"); });
       $(h.card).classList.add("highlight");
       hintsUsed++;
-      if (hintsUsed >= MAX_HINTS) $("#btn-hint").disabled = true;
+      if (hintsUsed >= MAX_HINTS) { $("#btn-hint").disabled = true; $("#btn-pass").disabled = false; }
       G.sfx.hint();
       return true;
     }
@@ -258,7 +253,8 @@
         fb.textContent = "“" + val + "”은(는) 아니에요. " + HINTS[hintsUsed - 1].label + " 힌트가 열렸어요!";
         input.select();
       } else {
-        finish(false);
+        fb.textContent = "“" + val + "”은(는) 아니에요. 힌트를 모두 열었어요. 다시 생각해 보거나 패스를 누르세요.";
+        input.select();
       }
     }
 
@@ -272,7 +268,7 @@
       $("#score").textContent = score;
       ok ? G.sfx.correct() : G.sfx.reveal();
 
-      $("#r-verdict").textContent = ok ? (hintsUsed === 0 ? "한 번에 정답" : "정답") : "정답 공개";
+      $("#r-verdict").textContent = ok ? (hintsUsed === 0 ? "한 번에 정답" : "정답") : "패스";
       $("#r-verdict").className = "verdict " + (ok ? "good" : "bad");
       $("#r-answer").textContent = item.answer;
       $("#r-points").textContent = ok ? "+" + pts + "점 (힌트 " + hintsUsed + "개 사용)" : "0점";
@@ -325,9 +321,7 @@
       }
       $("#answer").focus();
     };
-    $("#btn-giveup").onclick = function () { finish(false); };
-    $("#btn-host-ok").onclick = function () { finish(true); };
-    $("#btn-skip").onclick = function () { finished = true; next(); };
+    $("#btn-pass").onclick = function () { if (hintsUsed >= MAX_HINTS) finish(false); };
     $("#btn-next").onclick = next;
     $("#btn-full").onclick = G.toggleFullscreen;
   })();
