@@ -102,6 +102,58 @@
     }
   }
 
+  // ---- 참가자 이름 · 누적 기록 (이 PC 브라우저에 저장) ----
+  var PLAYER_KEY = "unplugame.player";
+  var RECORD_KEY = "unplugame.records";
+  var GAME_NAMES = { who: "누구일까요?", data: "데이터 연상퀴즈" };
+
+  function store() { try { return window.localStorage; } catch (e) { return null; } }
+  function getPlayer() {
+    var s = store(); var n = s && s.getItem(PLAYER_KEY);
+    return n || "";
+  }
+  function setPlayer(name) {
+    var s = store(); if (!s) return;
+    if (name) s.setItem(PLAYER_KEY, name); else s.removeItem(PLAYER_KEY);
+  }
+  function loadRecords() {
+    var s = store(); if (!s) return [];
+    try { return JSON.parse(s.getItem(RECORD_KEY) || "[]"); } catch (e) { return []; }
+  }
+  // rec: { game, score, max, solved, total }  →  이름·시각을 붙여 저장
+  function saveRecord(rec) {
+    var s = store(); if (!s) return null;
+    var full = {
+      name: getPlayer() || "이름 없음",
+      game: rec.game, score: rec.score, max: rec.max,
+      solved: rec.solved, total: rec.total,
+      at: new Date().toISOString()
+    };
+    var all = loadRecords(); all.push(full);
+    s.setItem(RECORD_KEY, JSON.stringify(all));
+    return full;
+  }
+  function clearRecords() { var s = store(); if (s) s.removeItem(RECORD_KEY); }
+  // 같은 게임 기록 중 몇 등인지 (점수 높은 순, 동점은 공동 순위)
+  function rankOf(rec) {
+    var better = loadRecords().filter(function (r) { return r.game === rec.game && r.score > rec.score; }).length;
+    var count = loadRecords().filter(function (r) { return r.game === rec.game; }).length;
+    return { rank: better + 1, count: count };
+  }
+  function formatDate(iso) {
+    var d = new Date(iso);
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    return (d.getMonth() + 1) + "/" + d.getDate() + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+
+  // 게임 화면 상단에 참가자 이름 표시 (이름이 없으면 첫 화면으로)
+  function showPlayer(elm) {
+    var n = getPlayer();
+    if (!n) { location.replace("index.html"); return ""; }
+    if (elm) elm.textContent = n;
+    return n;
+  }
+
   function $(sel, root) { return (root || document).querySelector(sel); }
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -112,6 +164,9 @@
 
   window.Game = {
     normalize: normalize, isCorrect: isCorrect, order: order, mediaUrl: mediaUrl,
-    sfx: sfx, watchMedia: watchMedia, toggleFullscreen: toggleFullscreen, $: $, el: el
+    sfx: sfx, watchMedia: watchMedia, toggleFullscreen: toggleFullscreen, $: $, el: el,
+    getPlayer: getPlayer, setPlayer: setPlayer, showPlayer: showPlayer,
+    loadRecords: loadRecords, saveRecord: saveRecord, clearRecords: clearRecords,
+    rankOf: rankOf, formatDate: formatDate, GAME_NAMES: GAME_NAMES
   };
 })();

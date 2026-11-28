@@ -264,3 +264,8 @@ video { display: block; width: 100%; height: 100%; object-fit: contain; backgrou
   .howto { grid-template-columns: 1fr; }
   .menu { grid-template-columns: 1fr; }
 }
+
+/* ===== 참가자 · 기록 ===== */
+.stat.player { background: var(--paper-2); color: var(--ink); }
+.saved { margin: -.8rem 0 0; font-weight: 800; color: var(--accent-ink); background: var(--accent-soft); border-radius: 999px; padding: .4em 1.2em; }
+.saved:empty { display: none; }

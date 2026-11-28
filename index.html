@@ -5,41 +5,206 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>언플러그드 체험부스</title>
   <link rel="stylesheet" href="assets/style.css">
+  <style>
+    .name-box { width: min(620px, 100%); display: grid; gap: 1rem; }
+    .name-box .input { text-align: center; font-size: 1.8em; padding: .55em 1em; }
+    .name-actions { display: flex; gap: .8rem; justify-content: center; flex-wrap: wrap; }
+    .hello { font-size: 1.4em; font-weight: 800; margin: 0 0 1.4rem; }
+    .hello b { color: var(--accent); }
+    .menu .game-card { border: 0; padding: 0; font: inherit; cursor: pointer; }
+    .back-row { margin-top: 1.8rem; display: flex; gap: .6rem; justify-content: center; }
+
+    /* 기록 보기 */
+    .records { width: min(1100px, 100%); }
+    .rec-bar { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
+    .seg { display: inline-flex; background: var(--card); border-radius: 999px; padding: .25rem; box-shadow: inset 0 0 0 2px var(--line); }
+    .seg button { border: 0; background: none; border-radius: 999px; padding: .45em 1.1em; font-weight: 800; color: var(--ink-2); }
+    .seg button.on { background: var(--accent); color: #fff; }
+    .rec-table-wrap { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); max-height: 60vh; overflow: auto; }
+    table.rec { width: 100%; border-collapse: collapse; text-align: left; }
+    .rec th, .rec td { padding: .75rem 1rem; border-bottom: 1px solid var(--paper-2); white-space: nowrap; }
+    .rec th { position: sticky; top: 0; background: var(--card); color: var(--ink-2); font-size: .9em; z-index: 1; }
+    .rec td.num { font-variant-numeric: tabular-nums; }
+    .rec .medal { font-size: 1.2em; }
+    .rec .gname { font-weight: 800; border-radius: 999px; padding: .1em .7em; font-size: .85em; color: #fff; }
+    .rec .gname.who { background: #1f9e94; }
+    .rec .gname.data { background: #e2677a; }
+    .rec tr.top td { font-weight: 800; }
+    .rec-empty { padding: 3rem 1rem; text-align: center; color: var(--ink-2); }
+  </style>
 </head>
 <body>
   <main class="app">
-    <section class="screen center-screen">
+    <!-- 1. 이름 입력 -->
+    <section class="screen center-screen" id="view-name">
       <span class="kicker">언플러그드 체험 활동 · 웹앱</span>
-      <h1 class="hero-title">어떤 게임에 도전할까요?</h1>
-      <p class="hero-sub">단서를 모아 정답을 추리해 보세요!</p>
+      <h1 class="hero-title">언플러그드 체험부스</h1>
+      <p class="hero-sub">누구일까요? · 데이터 연상퀴즈</p>
+      <form class="name-box" id="name-form" autocomplete="off">
+        <input class="input" id="name" maxlength="12" placeholder="이름(별명)을 적어 주세요" aria-label="이름">
+        <div class="feedback bad" id="name-msg" aria-live="polite"></div>
+        <div class="name-actions">
+          <button class="btn btn-primary btn-big" type="submit">게임 시작 →</button>
+          <button class="btn btn-big" type="button" id="btn-records">🏆 기록 보기</button>
+        </div>
+      </form>
+      <p class="footer-note">중등 EDAIN AI·정보교육 연구회(동작관악·남부) · 서울특별시교육청 『놀이로 경험하는 디지털 세상 - 언플러그드 학습가이드』 기반</p>
+    </section>
 
+    <!-- 2. 게임 선택 -->
+    <section class="screen center-screen" id="view-choose" hidden>
+      <p class="hello"><b id="hello-name"></b> 님, 어떤 게임에 도전할까요?</p>
       <div class="menu">
-        <a class="game-card who" href="who.html">
+        <button class="game-card who" type="button" data-href="who.html">
           <div class="band">
             <small>문제 추상화</small>
             <h2>누구일까요?</h2>
           </div>
           <div class="body">
             <p>영상 3개 속 친구들이 한 물건의 <b>핵심기능</b>을 몸·표정·소리로 표현해요. 무슨 물건일까요?</p>
-            <div class="chips"><span class="chip">영상 3개 동시 재생</span><span class="chip">힌트 3개</span><span class="chip">10문제</span></div>
+            <div class="chips"><span class="chip">영상 3개 동시 재생</span><span class="chip">힌트 3개</span><span class="chip">10문제 · 40점</span></div>
             <span class="go">시작하기 →</span>
           </div>
-        </a>
-        <a class="game-card data" href="data-quiz.html">
+        </button>
+        <button class="game-card data" type="button" data-href="data-quiz.html">
           <div class="band">
             <small>디지털 데이터 표현 방법</small>
             <h2>데이터 연상퀴즈</h2>
           </div>
           <div class="body">
             <p><b>문자·소리·이미지·동작</b> 4가지 데이터를 함께 살펴보고 공통으로 떠오르는 제시어를 맞혀요.</p>
-            <div class="chips"><span class="chip">데이터 4종 동시 제시</span><span class="chip">힌트 2개</span><span class="chip">10문제</span></div>
+            <div class="chips"><span class="chip">데이터 4종 동시 제시</span><span class="chip">힌트 2개</span><span class="chip">10문제 · 30점</span></div>
             <span class="go">시작하기 →</span>
           </div>
-        </a>
+        </button>
       </div>
+      <div class="back-row">
+        <button class="btn" type="button" id="btn-change-name">← 이름 바꾸기</button>
+        <button class="btn" type="button" id="btn-records-2">🏆 기록 보기</button>
+      </div>
+    </section>
 
-      <p class="footer-note">중등 EDAIN AI·정보교육 연구회(동작관악·남부) · 서울특별시교육청 『놀이로 경험하는 디지털 세상 - 언플러그드 학습가이드』 기반</p>
+    <!-- 3. 기록 보기 -->
+    <section class="screen center-screen" id="view-records" hidden>
+      <div class="records">
+        <h1 class="hero-title" style="font-size:clamp(2rem,4vw,3.4rem)">🏆 누적 기록</h1>
+        <div class="rec-bar">
+          <div class="seg" id="seg-game">
+            <button type="button" data-v="all" class="on">전체</button>
+            <button type="button" data-v="who">누구일까요?</button>
+            <button type="button" data-v="data">데이터 연상퀴즈</button>
+          </div>
+          <div class="seg" id="seg-sort">
+            <button type="button" data-v="score" class="on">점수순</button>
+            <button type="button" data-v="recent">최신순</button>
+          </div>
+          <span class="spacer" style="flex:1"></span>
+          <span class="host-label" id="rec-count"></span>
+        </div>
+        <div class="rec-table-wrap">
+          <table class="rec">
+            <thead><tr><th>순위</th><th>이름</th><th>게임</th><th>점수</th><th>맞힌 문제</th><th>일시</th></tr></thead>
+            <tbody id="rec-body"></tbody>
+          </table>
+          <div class="rec-empty" id="rec-empty" hidden>아직 기록이 없어요. 첫 번째 도전자가 되어 보세요!</div>
+        </div>
+        <div class="back-row">
+          <button class="btn btn-primary" type="button" id="btn-rec-back">← 돌아가기</button>
+          <button class="btn btn-ghost btn-small" type="button" id="btn-rec-clear" title="진행자용">기록 전체 삭제</button>
+        </div>
+      </div>
     </section>
   </main>
+
+  <script src="assets/common.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    var G = window.Game, $ = G.$;
+    var views = ["view-name", "view-choose", "view-records"];
+    var backTo = "view-name";
+    var filter = "all", sort = "score";
+
+    function show(id) {
+      views.forEach(function (v) { $("#" + v).hidden = v !== id; });
+      if (id === "view-name") setTimeout(function () { $("#name").focus(); $("#name").select(); }, 30);
+      if (id === "view-records") renderRecords();
+    }
+
+    // 이름 입력 → 게임 선택
+    // 새 참가자를 위해 처음에는 빈 칸, "이름 바꾸기"로 왔을 때만 기존 이름을 채움
+    $("#name-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var n = $("#name").value.trim();
+      if (!n) { $("#name-msg").textContent = "이름(별명)을 먼저 적어 주세요."; $("#name").focus(); return; }
+      $("#name-msg").textContent = "";
+      G.setPlayer(n);
+      $("#hello-name").textContent = n;
+      show("view-choose");
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll(".game-card"), function (b) {
+      b.onclick = function () { location.href = b.getAttribute("data-href"); };
+    });
+    $("#btn-change-name").onclick = function () { $("#name").value = G.getPlayer(); show("view-name"); };
+    $("#btn-records").onclick = function () { backTo = "view-name"; show("view-records"); };
+    $("#btn-records-2").onclick = function () { backTo = "view-choose"; show("view-records"); };
+    $("#btn-rec-back").onclick = function () { show(backTo); };
+
+    // 기록 표
+    function segment(id, set) {
+      Array.prototype.forEach.call(document.querySelectorAll("#" + id + " button"), function (b) {
+        b.onclick = function () {
+          Array.prototype.forEach.call(b.parentNode.children, function (x) { x.classList.toggle("on", x === b); });
+          set(b.getAttribute("data-v")); renderRecords();
+        };
+      });
+    }
+    segment("seg-game", function (v) { filter = v; });
+    segment("seg-sort", function (v) { sort = v; });
+
+    function renderRecords() {
+      var rows = G.loadRecords().filter(function (r) { return filter === "all" || r.game === filter; });
+      if (sort === "score") {
+        rows.sort(function (a, b) { return (b.score / b.max) - (a.score / a.max) || b.at.localeCompare(a.at); });
+      } else {
+        rows.sort(function (a, b) { return b.at.localeCompare(a.at); });
+      }
+      var body = $("#rec-body"); body.innerHTML = "";
+      var rank = 0, prev = null;
+      rows.forEach(function (r, i) {
+        var ratio = r.score / r.max;
+        if (ratio !== prev) { rank = i + 1; prev = ratio; }
+        var tr = G.el("tr");
+        var medal = sort === "score" ? (rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : rank) : i + 1;
+        if (sort === "score" && rank <= 3) tr.className = "top";
+        var td0 = G.el("td", "num"); td0.appendChild(G.el("span", typeof medal === "string" ? "medal" : null, String(medal)));
+        tr.appendChild(td0);
+        tr.appendChild(G.el("td", null, r.name));
+        var tdg = G.el("td"); tdg.appendChild(G.el("span", "gname " + r.game, G.GAME_NAMES[r.game] || r.game)); tr.appendChild(tdg);
+        tr.appendChild(G.el("td", "num", r.score + " / " + r.max));
+        tr.appendChild(G.el("td", "num", r.solved + " / " + r.total));
+        tr.appendChild(G.el("td", "num", G.formatDate(r.at)));
+        body.appendChild(tr);
+      });
+      $("#rec-empty").hidden = rows.length > 0;
+      $("#rec-count").textContent = "총 " + rows.length + "개 기록";
+    }
+
+    $("#btn-rec-clear").onclick = function () {
+      if (confirm("이 PC에 저장된 기록을 모두 지울까요? 되돌릴 수 없어요.")) { G.clearRecords(); renderRecords(); }
+    };
+
+    // 게임을 마치고 "다른 게임"으로 돌아오면 바로 게임 선택 화면
+    if (location.hash === "#choose" && G.getPlayer()) {
+      $("#hello-name").textContent = G.getPlayer();
+      show("view-choose");
+    } else if (location.hash === "#records") {
+      show("view-records");
+    } else {
+      show("view-name");
+    }
+  })();
+  </script>
 </body>
 </html>
