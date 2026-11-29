@@ -2,9 +2,10 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#e45d74">
   <title>데이터 연상퀴즈 · 언플러그드 체험부스</title>
-  <link rel="stylesheet" href="assets/style.css?v=20261129">
+  <link rel="stylesheet" href="assets/style.css?v=20261129m">
   <style>
     .data-play { flex-direction: row; align-items: stretch; }
     .data-grid {
@@ -38,14 +39,37 @@
     .side .answer-form { flex-direction: column; }
     .side .tools .btn { flex: 1; }
     .side .spacer { flex: 1; }
-    @media (max-width: 1000px) {
+    @media (max-width: 1000px) and (min-height: 621px) {
       .data-play { flex-direction: column; }
       .data-grid { height: 70vh; }
       .side { width: 100%; }
     }
+
+    /* 휴대폰 가로: 데이터 4칸 + 오른쪽 입력 패널이 한 화면에 */
+    @media (orientation: landscape) and (max-height: 620px) {
+      .data-play { gap: .6rem; }
+      .data-grid { height: auto; min-height: 0; gap: .45rem; }
+      .text-clue { font-size: clamp(1.3rem, 7vh, 2.4rem); padding: .3rem .6rem; }
+      .sound-box { gap: .45rem; }
+      .eq { height: 2.4rem; gap: .3rem; }
+      .eq i { width: .55rem; }
+      .side { width: clamp(220px, 34vw, 340px); gap: .4rem; }
+      .topic { padding: 0 0 .25rem; border-bottom-width: 2px; gap: .5rem; }
+      .topic div { font-size: 1.4em; }
+      .side .hint { min-height: 0; max-height: 6.2em; overflow-y: auto; overscroll-behavior: contain; }
+      .side .answer-form { flex-direction: row; }
+      .side .answer-form .btn-big { font-size: 1em; padding: .3em .9em; }
+      .side .spacer { display: none; }
+    }
   </style>
 </head>
 <body class="theme-data">
+  <div class="rotate-notice" role="alert">
+    <div class="phone" aria-hidden="true"></div>
+    <strong>가로로 돌려 주세요</strong>
+    <p>이 체험은 휴대폰을 가로로 눕혀서 할 수 있어요.</p>
+  </div>
+
   <main class="app">
     <header class="topbar">
       <button class="btn btn-ghost btn-small" type="button" id="btn-lobby">↺ 처음 화면</button>
@@ -175,9 +199,9 @@
     </div>
   </div>
 
-  <script src="assets/data.js?v=20261129"></script>
-  <script src="assets/config.js?v=20261129"></script>
-  <script src="assets/common.js?v=20261129"></script>
+  <script src="assets/data.js?v=20261129m"></script>
+  <script src="assets/config.js?v=20261129m"></script>
+  <script src="assets/common.js?v=20261129m"></script>
   <script>
   (function () {
     "use strict";

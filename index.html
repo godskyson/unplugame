@@ -2,11 +2,12 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#0f9b8e">
   <meta name="description" content="언플러그드 체험부스 웹 퀴즈: 누구일까요? · 데이터 연상퀴즈">
   <title>언플러그드 체험부스</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='5' width='26' height='22' rx='4' fill='%23fff' stroke='%231e2340' stroke-width='3'/%3E%3Ctext x='16' y='23' font-size='17' text-anchor='middle' font-weight='900' fill='%231e2340'%3E%3F%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="assets/style.css?v=20261129">
+  <link rel="stylesheet" href="assets/style.css?v=20261129m">
   <style>
     /* 각 게임은 who.html / data-quiz.html 에서 따로 실행됩니다. 이 화면은 두 링크를 모아 둔 안내판입니다. */
     .split { min-height: 100dvh; display: grid; grid-template-columns: 1fr 1fr; }
@@ -37,14 +38,31 @@
     }
     .half:hover .go { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--ink); }
     .credit { position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); margin: 0; font-size: .8em; background: var(--paper); border: 2px solid var(--ink); border-radius: var(--r-tag); padding: .3em .9em; white-space: nowrap; }
-    @media (max-width: 900px) {
+    @media (max-width: 900px) and (orientation: portrait) {
       .split { grid-template-columns: 1fr; }
       .half.data { border-left: 0; border-top: var(--line) solid var(--ink); }
       .credit { position: static; transform: none; white-space: normal; margin: 1rem; }
     }
+
+    /* 휴대폰 가로 */
+    @media (orientation: landscape) and (max-height: 620px) {
+      .half { padding: 4vh max(4vw, env(safe-area-inset-left)) 9vh; gap: .3rem; }
+      .half.data { padding-right: max(4vw, env(safe-area-inset-right)); }
+      .half h2 { font-size: clamp(2rem, 6.5vw, 3.6rem); text-shadow: 3px 3px 0 var(--ink); }
+      .half p { font-size: .9em; }
+      .half .go { font-size: 1.2em; margin-top: .7rem; border-width: 2px; box-shadow: 4px 4px 0 var(--ink); }
+      .credit { font-size: .62em; bottom: .4rem; }
+    }
+    @media (hover: none) { .half:hover { filter: none; } .half:hover .go { transform: none; box-shadow: var(--shadow); } }
   </style>
 </head>
 <body>
+  <div class="rotate-notice" role="alert">
+    <div class="phone" aria-hidden="true"></div>
+    <strong>가로로 돌려 주세요</strong>
+    <p>이 체험은 휴대폰을 가로로 눕혀서 할 수 있어요.</p>
+  </div>
+
   <main class="split">
     <a class="half who" href="who.html">
       <span class="unit">문제 추상화</span>
