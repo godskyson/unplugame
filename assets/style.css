@@ -646,3 +646,69 @@ button, a, .btn, .half { touch-action: manipulation; -webkit-user-select: none; 
   #screen-howto .howto li b { display: block; margin: 0 0 .2em; }
   #screen-howto .step-no { top: -.8em; left: .7rem; transform: none; }
 }
+
+/* =========================================================
+   화면 전환 등장 모션
+   - translate / scale / rotate 개별 속성만 써서 요소 본래의 기울기(transform)를 건드리지 않음
+   - 화면이 바뀔 때 .enter 가 붙으며 한 번만 재생 (움직임 줄이기 설정이면 꺼짐)
+   ========================================================= */
+:root {
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-spring: cubic-bezier(.2, 1.3, .4, 1);
+}
+@keyframes m-deal { from { opacity: 0; translate: 0 44px; rotate: -5deg; scale: .94; } to { opacity: 1; translate: 0 0; rotate: 0deg; scale: 1; } }
+@keyframes m-deal-r { from { opacity: 0; translate: 0 44px; rotate: 5deg; scale: .94; } to { opacity: 1; translate: 0 0; rotate: 0deg; scale: 1; } }
+@keyframes m-pop { 0% { opacity: 0; scale: .55; } 65% { opacity: 1; scale: 1.07; } 100% { opacity: 1; scale: 1; } }
+@keyframes m-drop { from { opacity: 0; translate: 0 -40px; scale: 1.15; } to { opacity: 1; translate: 0 0; scale: 1; } }
+@keyframes m-rise { from { opacity: 0; translate: 0 18px; } to { opacity: 1; translate: 0 0; } }
+@keyframes m-slide-l { from { opacity: 0; translate: -36px 0; } to { opacity: 1; translate: 0 0; } }
+
+/* 첫 화면 */
+#screen-start.enter .kicker { animation: m-drop .45s var(--ease-out) both; }
+#screen-start.enter .hero-title { animation: m-drop .65s var(--ease-spring) .06s both; }
+#screen-start.enter .hero-sub { animation: m-rise .45s var(--ease-out) .25s both; }
+#screen-start.enter .intro-buttons > * { animation: m-pop .5s var(--ease-spring) both; }
+#screen-start.enter .intro-buttons > :nth-child(1) { animation-delay: .36s; }
+#screen-start.enter .intro-buttons > :nth-child(2) { animation-delay: .48s; }
+
+/* 이름 화면 */
+#screen-name.enter .name-card { animation: m-deal .55s var(--ease-spring) both; }
+#screen-name.enter .name-tip { animation: m-rise .4s var(--ease-out) .22s both; }
+#screen-name.enter #btn-name-back { animation: m-rise .4s var(--ease-out) .3s both; }
+
+/* 설명 화면: 카드 1·2·3을 차례로 나눠 줌 */
+#screen-howto.enter .howto-hello { animation: m-drop .5s var(--ease-spring) both; }
+#screen-howto.enter .howto li { animation: m-deal .55s var(--ease-spring) both; }
+#screen-howto.enter .howto li:nth-child(1) { animation-delay: .14s; }
+#screen-howto.enter .howto li:nth-child(2) { animation-delay: .26s; animation-name: m-deal-r; }
+#screen-howto.enter .howto li:nth-child(3) { animation-delay: .38s; }
+#screen-howto.enter #btn-play { animation: m-pop .5s var(--ease-spring) .55s both; }
+
+/* 문제 화면: 새 문제마다 카드를 차례로 나눠 줌 */
+#screen-play.enter .card { animation: m-deal .5s var(--ease-spring) both; }
+#screen-play.enter .who-col:nth-child(2) .card,
+#screen-play.enter .data-grid > .card:nth-child(2) { animation-delay: .08s; animation-name: m-deal-r; }
+#screen-play.enter .who-col:nth-child(3) .card,
+#screen-play.enter .data-grid > .card:nth-child(3) { animation-delay: .16s; }
+#screen-play.enter .data-grid > .card:nth-child(4) { animation-delay: .24s; animation-name: m-deal-r; }
+#screen-play.enter .hint:not(.open) { animation: m-rise .4s var(--ease-out) .2s both; }
+#screen-play.enter .topic { animation: m-slide-l .4s var(--ease-out) .1s both; }
+#screen-play.enter .answer-form,
+#screen-play.enter .tools { animation: m-rise .4s var(--ease-out) .28s both; }
+
+/* 끝 화면 */
+#screen-end.enter .kicker { animation: m-drop .45s var(--ease-out) both; }
+#screen-end.enter .final-score { animation: m-pop .6s var(--ease-spring) .1s both; }
+#screen-end.enter .hero-sub { animation: m-rise .4s var(--ease-out) .3s both; }
+#screen-end.enter .saved { animation: m-rise .4s var(--ease-out) .38s both; }
+#screen-end.enter .think { animation: m-deal .55s var(--ease-spring) .45s both; }
+#screen-end.enter .tools > * { animation: m-pop .45s var(--ease-spring) both; }
+#screen-end.enter .tools > :nth-child(1) { animation-delay: .6s; }
+#screen-end.enter .tools > :nth-child(2) { animation-delay: .68s; }
+#screen-end.enter .tools > :nth-child(3) { animation-delay: .76s; }
+
+/* 기록 화면 */
+#screen-records.enter .records h1 { animation: m-drop .45s var(--ease-spring) both; }
+#screen-records.enter .rec-bar { animation: m-rise .4s var(--ease-out) .1s both; }
+#screen-records.enter .rec-table-wrap { animation: m-deal .55s var(--ease-spring) .18s both; }
+#screen-records.enter .rec-actions { animation: m-rise .4s var(--ease-out) .35s both; }

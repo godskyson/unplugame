@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#e45d74">
   <title>데이터 연상퀴즈 · 언플러그드 체험부스</title>
-  <link rel="stylesheet" href="assets/style.css?v=20261129e">
+  <link rel="stylesheet" href="assets/style.css?v=20261129a">
   <style>
     .data-play { flex-direction: row; align-items: stretch; }
     .data-grid {
@@ -209,9 +209,9 @@
     </div>
   </div>
 
-  <script src="assets/data.js?v=20261129e"></script>
-  <script src="assets/config.js?v=20261129e"></script>
-  <script src="assets/common.js?v=20261129e"></script>
+  <script src="assets/data.js?v=20261129a"></script>
+  <script src="assets/config.js?v=20261129a"></script>
+  <script src="assets/common.js?v=20261129a"></script>
   <script>
   (function () {
     "use strict";
@@ -233,6 +233,7 @@
 
     function show(id) {
       ["screen-start", "screen-name", "screen-howto", "screen-play", "screen-end", "screen-records"].forEach(function (s) { $("#" + s).hidden = s !== id; });
+      G.enter($("#" + id));
       var playing = id === "screen-play";
       $("#stat-q").hidden = !playing; $("#stat-score").hidden = !playing;
       $("#stat-player").hidden = !(playing || id === "screen-end" || id === "screen-howto");
@@ -253,6 +254,7 @@
     }
 
     function loadQuestion() {
+      G.enter($("#screen-play")); // 새 문제마다 카드 등장 모션
       var item = list[idx];
       hintsUsed = 0; finished = false;
       $("#q-now").textContent = idx + 1;

@@ -335,6 +335,14 @@
   // 못 보낸 기록을 보내고 최신 기록을 받아 콜백으로 전달
   function syncRecords() { return flushPending().then(refreshRecords); }
 
+  // 화면 등장 모션 다시 재생: .enter 를 뗐다가 붙임
+  function enter(node) {
+    if (!node) return;
+    node.classList.remove("enter");
+    void node.offsetWidth;
+    node.classList.add("enter");
+  }
+
   function $(sel, root) { return (root || document).querySelector(sel); }
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -345,7 +353,7 @@
 
   window.Game = {
     normalize: normalize, isCorrect: isCorrect, order: order, mediaUrl: mediaUrl,
-    sfx: sfx, watchMedia: watchMedia, toggleFullscreen: toggleFullscreen, $: $, el: el,
+    sfx: sfx, watchMedia: watchMedia, toggleFullscreen: toggleFullscreen, $: $, el: el, enter: enter,
     canFullscreen: canFullscreen, isFullscreen: isFullscreen, enterFullscreen: enterFullscreen, fullscreenCoach: fullscreenCoach,
     getPlayer: getPlayer, setPlayer: setPlayer,
     renderPodium: renderPodium, renderRecordTable: renderRecordTable, syncRecords: syncRecords,
