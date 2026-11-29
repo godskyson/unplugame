@@ -94,13 +94,25 @@
     });
   }
 
-  function toggleFullscreen() {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
-    } else {
-      document.exitFullscreen && document.exitFullscreen();
-    }
+  // 전체화면 (iPhone Safari처럼 지원하지 않는 브라우저에서는 안내를 숨김)
+  function canFullscreen() {
+    var d = document.documentElement;
+    return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !!(d.requestFullscreen || d.webkitRequestFullscreen);
   }
+  function isFullscreen() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function enterFullscreen() {
+    var d = document.documentElement;
+    var p = d.requestFullscreen ? d.requestFullscreen() : (d.webkitRequestFullscreen && d.webkitRequestFullscreen());
+    // 휴대폰(안드로이드)에서는 전체화면일 때 가로 방향으로 고정 시도
+    Promise.resolve(p).then(function () {
+      if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(function () {});
+    }).catch(function () {});
+  }
+  function exitFullscreen() {
+    if (document.exitFullscreen) document.exitFullscreen();
+    else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+  }
+  function toggleFullscreen() { if (isFullscreen()) exitFullscreen(); else enterFullscreen(); }
 
   // ---- 참가자 이름 · 누적 기록 ----
   // assets/config.js 에 구글 시트 웹 앱 주소가 있으면 온라인(모든 PC 공유) 저장,
@@ -293,6 +305,7 @@
   window.Game = {
     normalize: normalize, isCorrect: isCorrect, order: order, mediaUrl: mediaUrl,
     sfx: sfx, watchMedia: watchMedia, toggleFullscreen: toggleFullscreen, $: $, el: el,
+    canFullscreen: canFullscreen, isFullscreen: isFullscreen, enterFullscreen: enterFullscreen,
     getPlayer: getPlayer, setPlayer: setPlayer,
     renderPodium: renderPodium, renderRecordTable: renderRecordTable, syncRecords: syncRecords,
     loadRecords: loadRecords, refreshRecords: refreshRecords, flushPending: flushPending,

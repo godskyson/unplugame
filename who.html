@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#0f9b8e">
   <title>누구일까요? · 언플러그드 체험부스</title>
-  <link rel="stylesheet" href="assets/style.css?v=20261129m">
+  <link rel="stylesheet" href="assets/style.css?v=20261129n">
   <style>
     .who-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; flex: 1; min-height: 0; }
     .who-col { display: flex; flex-direction: column; gap: .7rem; min-height: 0; }
@@ -63,20 +63,33 @@
         <li><span class="step-no">2</span><b>물건 이름 입력</b>세 단서를 종합해 떠오르는 물건 이름을 키보드로 입력해요.</li>
         <li><span class="step-no">3</span><b>틀리면 힌트 공개</b>틀릴 때마다 영상 설명이 1번부터 하나씩 열려요. 힌트를 다 열어도 모르겠으면 패스!</li>
       </ol>
-      <div class="lobby">
-        <div class="name-card">
-          <header><strong>안녕하세요</strong><span>제 이름은</span></header>
-          <form id="name-form" autocomplete="off">
-            <input class="input" id="player-input" maxlength="12" placeholder="이름이나 별명을 적어 주세요" aria-label="이름">
-            <p class="feedback bad" id="name-msg" aria-live="polite"></p>
-            <button class="btn btn-primary" type="submit">입장하기</button>
-          </form>
+      <div class="intro-side">
+        <div class="intro-actions">
+          <div class="fs-card" id="fs-card" hidden>
+            <span><b>전체화면</b>으로 하면 영상과 그림이 더 크게 보여요</span>
+            <button class="btn btn-small" type="button" id="btn-fs">⛶ 전체화면 켜기</button>
+          </div>
+          <button class="btn btn-primary btn-start" type="button" id="btn-go">게임 시작!</button>
         </div>
         <div class="lobby-side">
           <div class="podium" id="podium"></div>
           <button class="btn btn-small" type="button" id="btn-records">🏆 전체 기록 보기</button>
         </div>
       </div>
+    </section>
+
+    <!-- 이름 입력 화면 -->
+    <section class="screen center-screen" id="screen-name" hidden>
+      <div class="name-card">
+        <header><strong>안녕하세요</strong><span>제 이름은</span></header>
+        <form id="name-form" autocomplete="off">
+          <input class="input" id="player-input" maxlength="12" placeholder="이름이나 별명을 적어 주세요" aria-label="이름" enterkeyhint="go">
+          <p class="feedback bad" id="name-msg" aria-live="polite"></p>
+          <button class="btn btn-primary" type="submit">다음</button>
+        </form>
+      </div>
+      <p class="name-tip">이름을 적고 <b>다음</b>을 누르면 바로 1번 문제가 시작돼요.</p>
+      <button class="btn btn-ghost" type="button" id="btn-name-back">← 처음 화면</button>
     </section>
 
     <!-- 기록 화면 -->
@@ -153,9 +166,9 @@
     </div>
   </div>
 
-  <script src="assets/data.js?v=20261129m"></script>
-  <script src="assets/config.js?v=20261129m"></script>
-  <script src="assets/common.js?v=20261129m"></script>
+  <script src="assets/data.js?v=20261129n"></script>
+  <script src="assets/config.js?v=20261129n"></script>
+  <script src="assets/common.js?v=20261129n"></script>
   <script>
   (function () {
     "use strict";
@@ -167,7 +180,7 @@
     var videos = [];
 
     function show(id) {
-      ["screen-start", "screen-play", "screen-end", "screen-records"].forEach(function (s) { $("#" + s).hidden = s !== id; });
+      ["screen-start", "screen-name", "screen-play", "screen-end", "screen-records"].forEach(function (s) { $("#" + s).hidden = s !== id; });
       var playing = id === "screen-play";
       $("#stat-q").hidden = !playing; $("#stat-score").hidden = !playing;
       $("#stat-player").hidden = !(playing || id === "screen-end");
@@ -361,6 +374,11 @@
       $("#player-input").value = ""; $("#name-msg").textContent = "";
       show("screen-start");
       renderLobby(); sync();
+      setTimeout(function () { $("#btn-go").focus(); }, 30);
+    }
+    function toName() {
+      $("#name-msg").textContent = "";
+      show("screen-name");
       setTimeout(function () { $("#player-input").focus(); }, 30);
     }
     function openRecords(from) {
@@ -378,6 +396,18 @@
       start();
     });
     $("#btn-records").onclick = function () { openRecords("screen-start"); };
+    $("#btn-go").onclick = toName;
+    $("#btn-name-back").onclick = function () { show("screen-start"); };
+
+    // 전체화면 안내: 지원하는 브라우저에서만, 켜지면 숨김
+    function syncFs() {
+      var card = $("#fs-card");
+      card.hidden = !G.canFullscreen() || G.isFullscreen();
+    }
+    $("#btn-fs").onclick = function () { G.enterFullscreen(); };
+    document.addEventListener("fullscreenchange", syncFs);
+    document.addEventListener("webkitfullscreenchange", syncFs);
+    syncFs();
     $("#btn-end-records").onclick = function () { openRecords("screen-end"); };
     $("#btn-rec-back").onclick = function () { show(recBack); if (recBack === "screen-start") renderLobby(); };
     $("#btn-next-player").onclick = toLobby;

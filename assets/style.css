@@ -508,3 +508,60 @@ button, a, .btn, .half { touch-action: manipulation; -webkit-user-select: none; 
 
   .media-alert { left: .5rem; right: .5rem; bottom: .5rem; font-size: .8em; padding: .5rem 2.5rem .5rem .8rem; }
 }
+
+/* ===== 소개 화면: 게임 시작! + 전체화면 안내 + TOP 3 ===== */
+.intro-side {
+  display: grid; grid-template-columns: minmax(0, 460px) minmax(0, 380px); gap: 2.4rem;
+  justify-content: center; align-items: center; width: 100%; max-width: 1000px; margin: 0 auto; text-align: left;
+}
+.intro-actions { display: grid; gap: 1rem; }
+.fs-card {
+  display: flex; align-items: center; justify-content: space-between; gap: .8rem;
+  background: var(--marker); border: 2px solid var(--ink); border-radius: var(--r-inner);
+  box-shadow: 3px 3px 0 var(--ink); padding: .5rem .6rem .5rem .9rem; font-weight: 500; line-height: 1.35;
+}
+.fs-card .btn { flex: none; }
+.btn-start {
+  font-family: var(--display); font-weight: 400; font-size: clamp(2.2rem, 3.6vw, 3.2rem); line-height: 1;
+  padding: .35em 1em .4em; border-width: 4px; border-radius: 18px; box-shadow: 8px 8px 0 var(--ink);
+}
+.btn-start:hover { box-shadow: 10px 10px 0 var(--ink); }
+.btn-start:active { transform: translate(8px, 8px); box-shadow: 0 0 0 var(--ink); }
+
+/* ===== 이름 입력 화면 ===== */
+#screen-name { gap: 1.4rem; justify-content: safe center; }
+#screen-name .name-card { width: min(600px, 92vw); text-align: left; }
+#screen-name .name-card header { padding: .9rem 1.4rem .6rem; }
+#screen-name .name-card header strong { font-size: 2.4em; }
+#screen-name .name-card form { padding: 1.4rem 1.6rem 1.5rem; }
+#screen-name .name-card .input { font-size: 2.8em; }
+#screen-name .name-card .btn-primary { font-size: 1.9em; }
+
+@media (max-width: 900px) and (orientation: portrait) {
+  .intro-side { grid-template-columns: 1fr; }
+}
+@media (hover: none) {
+  .btn-start:hover { box-shadow: 8px 8px 0 var(--ink); }
+}
+
+/* 휴대폰 가로 */
+@media (orientation: landscape) and (max-height: 620px) {
+  #screen-start > .intro-side { grid-column: 2; grid-row: 1 / span 4; align-self: center; grid-template-columns: 1fr; gap: .8rem; max-width: none; }
+  .intro-actions { gap: .6rem; }
+  .fs-card { font-size: .82em; padding: .35rem .45rem .35rem .7rem; box-shadow: 2px 2px 0 var(--ink); }
+  .btn-start { font-size: clamp(1.7rem, 8vh, 2.4rem); border-width: 3px; border-radius: 14px; box-shadow: 5px 5px 0 var(--ink); padding: .3em 1em; }
+  .btn-start:active { transform: translate(5px, 5px); }
+
+  /* 이름 화면: 키보드가 올라와도 입력칸이 보이게 위쪽부터 */
+  #screen-name.center-screen { gap: .6rem; padding: .6rem 1rem; }
+  #screen-name .name-card { width: min(520px, 90vw); }
+  #screen-name .name-card header { padding: .4rem 1rem .3rem; }
+  #screen-name .name-card header strong { font-size: 1.5em; }
+  #screen-name .name-card form { padding: .6rem 1rem .8rem; gap: .35rem; }
+  #screen-name .name-card .input { font-size: 1.8em; }
+  #screen-name .name-card .btn-primary { font-size: 1.35em; }
+  #screen-name .btn-ghost { font-size: .85em; padding: .2em .6em; }
+}
+
+.name-tip { margin: 0; font-weight: 600; color: var(--ink-2); }
+@media (orientation: landscape) and (max-height: 620px) { .name-tip { font-size: .82em; } }
