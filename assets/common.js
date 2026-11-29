@@ -345,6 +345,37 @@
   // 터치 기기에서 답을 낸 뒤에는 키보드를 내려서 힌트·결과가 가려지지 않게
   function releaseInput(node) { if (node && !finePointer) node.blur(); }
 
+  // 튜토리얼: 단계를 하나씩 보여 주고 마지막에 onDone (게임 시작)
+  function tutorial(root, onDone) {
+    var slides = root.querySelectorAll(".tut-slide");
+    var rail = root.querySelectorAll(".tut-rail li");
+    var prev = root.querySelector(".tut-prev"), next = root.querySelector(".tut-next"), skip = root.querySelector(".tut-skip");
+    var last = slides.length - 1, i = 0;
+    function go(n) {
+      i = Math.max(0, Math.min(last, n));
+      Array.prototype.forEach.call(slides, function (sl, k) { sl.hidden = k !== i; });
+      Array.prototype.forEach.call(rail, function (li, k) {
+        li.classList.toggle("on", k === i);
+        li.classList.toggle("done", k < i);
+      });
+      enter(slides[i]);
+      prev.style.visibility = i === 0 ? "hidden" : "visible";
+      skip.style.visibility = i === last ? "hidden" : "visible";
+      next.textContent = i === last ? "시작하기!" : "다음";
+      next.classList.toggle("go", i === last);
+      setTimeout(function () { next.focus(); }, 30);
+    }
+    next.onclick = function () { if (i === last) onDone(); else go(i + 1); };
+    prev.onclick = function () { go(i - 1); };
+    skip.onclick = function () { onDone(); };
+    document.addEventListener("keydown", function (e) {
+      if (root.hidden || e.target.tagName === "INPUT") return;
+      if (e.key === "ArrowRight") { e.preventDefault(); next.click(); }
+      if (e.key === "ArrowLeft" && i > 0) { e.preventDefault(); go(i - 1); }
+    });
+    return { reset: function () { go(0); } };
+  }
+
   // 화면 등장 모션 다시 재생: .enter 를 뗐다가 붙임
   function enter(node) {
     if (!node) return;
@@ -365,6 +396,7 @@
     normalize: normalize, isCorrect: isCorrect, order: order, mediaUrl: mediaUrl,
     sfx: sfx, watchMedia: watchMedia, toggleFullscreen: toggleFullscreen, $: $, el: el, enter: enter,
     focusInput: focusInput, releaseInput: releaseInput,
+    tutorial: tutorial,
     canFullscreen: canFullscreen, isFullscreen: isFullscreen, enterFullscreen: enterFullscreen, fullscreenCoach: fullscreenCoach,
     getPlayer: getPlayer, setPlayer: setPlayer,
     renderPodium: renderPodium, renderRecordTable: renderRecordTable, syncRecords: syncRecords,

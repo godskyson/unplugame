@@ -39,6 +39,8 @@ body {
   color: var(--ink);
   background-color: var(--accent-pale);
   -webkit-font-smoothing: antialiased;
+  word-break: keep-all;      /* 한글 낱말 중간에서 줄이 바뀌지 않게 */
+  overflow-wrap: anywhere;   /* 아주 긴 낱말만 예외로 끊기 */
 }
 
 /* 천천히 흐르는 도트 배경
@@ -726,4 +728,148 @@ button, a, .btn, .half { touch-action: manipulation; -webkit-user-select: none; 
 @media (orientation: landscape) and (max-height: 620px) {
   #screen-start.center-screen.intro { padding-bottom: 3.4rem; }
   .credit-note { bottom: .35rem; font-size: .66em; line-height: 1.35; }
+}
+
+/* =========================================================
+   튜토리얼: 원래 활동 과정을 한 단계씩
+   ========================================================= */
+#screen-howto.tut { gap: 1.1rem; }
+.tut-rail { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; list-style: none; margin: 0; padding: 0; }
+.tut-rail li {
+  display: flex; align-items: center; gap: .45rem;
+  padding: .3rem .9rem .3rem .35rem; border: 2px solid var(--ink-3); border-radius: var(--r-inner);
+  background: rgba(255, 255, 255, .55); color: var(--ink-3); font-weight: 700; font-size: .92em;
+  transition: color .25s ease, background-color .25s ease, border-color .25s ease, box-shadow .25s ease, scale .25s var(--ease-spring);
+}
+.tut-rail li span {
+  display: grid; place-items: center; width: 1.65em; height: 1.65em; border-radius: 50%;
+  background: var(--ink-3); color: #fff; font-family: var(--display); font-size: .95em; transition: background-color .25s ease;
+}
+.tut-rail li.on { color: var(--ink); background: var(--paper); border-color: var(--ink); box-shadow: 3px 3px 0 var(--ink); scale: 1.06; }
+.tut-rail li.on span { background: var(--accent); }
+.tut-rail li.done { color: var(--ink-2); border-color: var(--ink-2); }
+.tut-rail li.done span { background: var(--ink); font-size: 0; }
+.tut-rail li.done span::before { content: "✓"; font-size: 14px; font-family: var(--body); font-weight: 800; }
+
+.tut-card {
+  width: min(1060px, 100%); min-height: min(52vh, 440px);
+  display: grid; align-items: center;
+  background: var(--paper); border: var(--line) solid var(--ink); border-radius: 22px; box-shadow: 8px 8px 0 var(--ink);
+  padding: 2rem 2.4rem;
+}
+.tut-slide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 2.4rem; align-items: center; text-align: left; }
+.tut-eyebrow { margin: 0; font-weight: 700; color: var(--accent-deep); }
+.tut-text h2 { margin: .2em 0 .45em; font-family: var(--display); font-weight: 400; font-size: clamp(2rem, 3.4vw, 3rem); line-height: 1.12; letter-spacing: -.01em; }
+.tut-text mark { color: inherit; background: linear-gradient(transparent 58%, var(--marker) 58%); padding: 0 .08em; }
+.tut-text p:last-child { margin: 0; color: var(--ink-2); font-size: 1.08em; max-width: 30em; }
+.tut-text p b { color: var(--ink); }
+
+/* 1단계: 모둠 */
+.tut-team { display: grid; grid-template-columns: repeat(3, auto); justify-content: center; align-items: center; gap: .7rem 1.2rem; }
+.tut-person {
+  display: grid; place-items: center; width: 4.4rem; height: 4.4rem; font-size: 2.3em;
+  border: var(--line) solid var(--ink); border-radius: 50%; background: var(--accent-pale); box-shadow: 3px 3px 0 var(--ink);
+}
+.tut-team > :nth-child(1) { grid-area: 1 / 1; }
+.tut-team > :nth-child(2) { grid-area: 1 / 3; }
+.tut-team > :nth-child(3) { grid-area: 2 / 2; }
+.tut-team > :nth-child(4) { grid-area: 3 / 1; }
+.tut-team > :nth-child(5) { grid-area: 3 / 3; }
+.tut-table {
+  padding: .8rem 1.3rem; border: var(--line) solid var(--ink); border-radius: 14px; background: var(--marker);
+  font-family: var(--display); font-size: 1.35em; box-shadow: 4px 4px 0 var(--ink);
+}
+
+/* 2단계: 물건/제시어 → 표현 */
+.tut-map { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; }
+.tut-map.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tut-hub {
+  grid-column: 1 / -1; justify-self: center; position: relative; margin-bottom: .9rem;
+  padding: .45rem 1.3rem .55rem; border: var(--line) solid var(--ink); border-radius: 14px; background: var(--marker);
+  box-shadow: 4px 4px 0 var(--ink); font-family: var(--display); font-size: 1.7em; line-height: 1.1; text-align: center;
+}
+.tut-hub small { display: block; font-family: var(--body); font-size: .42em; font-weight: 700; color: var(--ink-2); }
+.tut-hub::after { content: ""; position: absolute; left: 50%; top: 100%; width: 0; height: .9rem; border-left: 3px dashed var(--ink); translate: -50% 4px; }
+.tut-leaf {
+  display: grid; gap: .15rem; align-content: start; text-align: center;
+  padding: .6rem .7rem; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper); box-shadow: 3px 3px 0 var(--ink);
+  font-size: .92em; line-height: 1.35;
+}
+.tut-leaf b { color: var(--accent-deep); font-weight: 800; }
+.tut-leaf i { font-style: normal; font-weight: 700; color: var(--ink-2); }
+
+/* 3단계: 발표하고 맞히기 */
+.tut-show { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.4rem; align-items: end; }
+.tut-bubble {
+  position: relative; justify-self: center; padding: .4rem .9rem; border: 2px solid var(--ink); border-radius: 14px;
+  background: var(--paper); box-shadow: 3px 3px 0 var(--ink); font-family: var(--display); font-size: 1.4em;
+}
+.tut-bubble::after { content: ""; position: absolute; left: 30%; top: 100%; border: 8px solid transparent; border-top-color: var(--ink); }
+.tut-bubble.right { background: var(--marker); }
+.tut-stage-box {
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem .6rem;
+  padding: .8rem 1rem; border: var(--line) solid var(--ink); border-radius: 16px; background: var(--accent-pale); box-shadow: 4px 4px 0 var(--ink);
+}
+.tut-stage-box span { font-size: 2.3em; line-height: 1.1; }
+.tut-stage-box small { flex-basis: 100%; text-align: center; font-weight: 800; color: var(--accent-deep); }
+
+/* 4단계: 규칙 요약 */
+.tut-rules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+.tut-rule {
+  display: flex; align-items: center; gap: .55rem; padding: .7rem .8rem; border: 2px solid var(--ink); border-radius: 12px;
+  background: var(--paper); box-shadow: 3px 3px 0 var(--ink); font-weight: 600; line-height: 1.3;
+}
+.tut-rule span { font-size: 1.5em; }
+
+/* 아래 버튼 */
+.tut-nav { width: min(1060px, 100%); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.tut-nav .tut-prev { justify-self: start; }
+.tut-nav .tut-skip { justify-self: end; }
+.tut-nav .tut-next { font-size: clamp(1.6rem, 2.4vw, 2.2rem); min-width: 7em; }
+.tut-nav .tut-next.go { background: var(--accent); }
+
+/* 단계가 바뀔 때마다: 글이 올라오고 그림 조각이 한 장씩 놓임 */
+.tut-slide.enter .tut-text > * { animation: m-rise .45s var(--ease-out) both; }
+.tut-slide.enter .tut-text > :nth-child(2) { animation-delay: .08s; }
+.tut-slide.enter .tut-text > :nth-child(3) { animation-delay: .16s; }
+.tut-slide.enter .tut-visual > * { animation: m-deal .5s var(--ease-spring) both; }
+.tut-slide.enter .tut-visual > :nth-child(1) { animation-delay: .2s; }
+.tut-slide.enter .tut-visual > :nth-child(2) { animation-delay: .32s; animation-name: m-deal-r; }
+.tut-slide.enter .tut-visual > :nth-child(3) { animation-delay: .44s; }
+.tut-slide.enter .tut-visual > :nth-child(4) { animation-delay: .56s; animation-name: m-deal-r; }
+.tut-slide.enter .tut-visual > :nth-child(5) { animation-delay: .68s; }
+.tut-slide.enter .tut-hub, .tut-slide.enter .tut-table { animation-name: m-pop; }
+
+@media (max-width: 900px) and (orientation: portrait) {
+  .tut-slide { grid-template-columns: 1fr; }
+}
+
+/* 휴대폰 가로 */
+@media (orientation: landscape) and (max-height: 620px) {
+  #screen-howto.tut.center-screen { gap: .45rem; padding: .45rem max(.8rem, env(safe-area-inset-right)) .55rem max(.8rem, env(safe-area-inset-left)); }
+  .tut-rail { gap: .3rem; }
+  .tut-rail li { font-size: .74em; padding: .1rem .55rem .1rem .2rem; border-width: 2px; }
+  .tut-rail li.on { box-shadow: 2px 2px 0 var(--ink); scale: 1.03; }
+  .tut-card { min-height: 0; padding: .8rem 1.2rem; border-width: 2px; border-radius: 14px; box-shadow: 4px 4px 0 var(--ink); }
+  .tut-slide { gap: 1.2rem; }
+  .tut-eyebrow { font-size: .8em; }
+  .tut-text h2 { font-size: clamp(1.3rem, 6.6vh, 2rem); margin: .1em 0 .35em; }
+  .tut-text p:last-child { font-size: .84em; line-height: 1.45; }
+  .tut-team { gap: .35rem .7rem; }
+  .tut-person { width: 2.8rem; height: 2.8rem; font-size: 1.5em; border-width: 2px; box-shadow: 2px 2px 0 var(--ink); }
+  .tut-table { font-size: .95em; padding: .45rem .8rem; border-width: 2px; box-shadow: 3px 3px 0 var(--ink); }
+  .tut-map { gap: .4rem; }
+  .tut-hub { font-size: 1.15em; padding: .3rem .9rem .35rem; margin-bottom: .55rem; border-width: 2px; box-shadow: 3px 3px 0 var(--ink); }
+  .tut-hub::after { height: .55rem; border-left-width: 2px; }
+  .tut-leaf { font-size: .74em; padding: .35rem .4rem; box-shadow: 2px 2px 0 var(--ink); }
+  .tut-show { gap: .5rem .8rem; }
+  .tut-bubble { font-size: 1em; padding: .25rem .6rem; }
+  .tut-stage-box { padding: .45rem .6rem; border-width: 2px; box-shadow: 3px 3px 0 var(--ink); }
+  .tut-stage-box span { font-size: 1.5em; }
+  .tut-stage-box small { font-size: .8em; }
+  .tut-rules { gap: .4rem; }
+  .tut-rule { font-size: .76em; padding: .4rem .5rem; gap: .35rem; box-shadow: 2px 2px 0 var(--ink); }
+  .tut-rule span { font-size: 1.3em; }
+  .tut-nav .tut-next { font-size: 1.35em; padding: .25em 1em; }
+  .tut-nav .btn-ghost { font-size: .85em; }
 }

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#0f9b8e">
   <title>누구일까요? · 언플러그드 체험부스</title>
-  <link rel="stylesheet" href="assets/style.css?v=20261129k">
+  <link rel="stylesheet" href="assets/style.css?v=20261129u">
   <style>
     .who-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; flex: 1; min-height: 0; }
     .who-col { display: flex; flex-direction: column; gap: .7rem; min-height: 0; }
@@ -83,15 +83,71 @@
       <button class="btn btn-ghost" type="button" id="btn-name-back">← 처음 화면</button>
     </section>
 
-    <!-- 설명 화면 -->
-    <section class="screen center-screen" id="screen-howto" hidden>
-      <h2 class="howto-hello"><b id="howto-name"></b> 님, 이렇게 해요</h2>
-      <ol class="howto">
-        <li><span class="step-no">1</span><b>영상 3개 동시 재생</b>친구들이 한 물건의 핵심기능을 몸·표정·소리로 하나씩 표현해요.</li>
-        <li><span class="step-no">2</span><b>물건 이름 입력</b>세 단서를 종합해 떠오르는 물건 이름을 키보드로 입력해요.</li>
-        <li><span class="step-no">3</span><b>틀리면 힌트 공개</b>틀릴 때마다 영상 설명이 1번부터 하나씩 열려요. 힌트를 다 열어도 모르겠으면 패스!</li>
+    <!-- 설명 화면: 원래 활동 과정을 한 단계씩 -->
+    <section class="screen center-screen tut" id="screen-howto" hidden>
+      <ol class="tut-rail" aria-label="진행 단계">
+        <li><span>1</span>모둠 만들기</li>
+        <li><span>2</span>표현 정하기</li>
+        <li><span>3</span>발표하고 맞히기</li>
+        <li><span>▶</span>직접 맞혀 보기</li>
       </ol>
-      <button class="btn btn-primary btn-start" type="button" id="btn-play">시작하기</button>
+      <div class="tut-card">
+        <article class="tut-slide" data-step="1">
+          <div class="tut-text">
+            <p class="tut-eyebrow"><b id="howto-name"></b> 님, 시작하기 전에!</p>
+            <h2>먼저 <mark>3~4명</mark>이<br>한 모둠을 만들어요</h2>
+            <p>이 게임은 원래 교실에서 모둠끼리 하는 <b>언플러그드 놀이</b>예요. 컴퓨터 없이 몸과 말로 해요.</p>
+          </div>
+          <div class="tut-visual tut-team" aria-hidden="true">
+            <span class="tut-person">🧑</span><span class="tut-person">👧</span>
+            <span class="tut-table">우리 모둠</span>
+            <span class="tut-person">👦</span><span class="tut-person">🧒</span>
+          </div>
+        </article>
+        <article class="tut-slide" data-step="2" hidden>
+          <div class="tut-text">
+            <p class="tut-eyebrow">모둠 회의</p>
+            <h2>표현할 <mark>물건</mark>과<br><mark>핵심기능</mark> 동작을 정해요</h2>
+            <p>물건 하나를 고르고, 그 물건의 핵심기능을 모둠원이 하나씩 맡아 <b>몸짓·표정·소리</b>로 표현할 방법을 정해요.</p>
+          </div>
+          <div class="tut-visual tut-map" aria-hidden="true">
+            <div class="tut-hub"><small>예시 물건</small>🚗 자동차</div>
+            <div class="tut-leaf"><b>전진</b>두 팔을 앞으로 쭉!<i>부릉~</i></div>
+            <div class="tut-leaf"><b>정지</b>손바닥 펴고 멈춤!<i>끼익!</i></div>
+            <div class="tut-leaf"><b>방향 전환</b>핸들 돌리듯 몸 기울이기<i>휘익~</i></div>
+          </div>
+        </article>
+        <article class="tut-slide" data-step="3" hidden>
+          <div class="tut-text">
+            <p class="tut-eyebrow">발표 시간</p>
+            <h2>한 모둠이 <mark>동시에 표현</mark>하면<br>다른 모둠이 맞혀요</h2>
+            <p>발표 모둠은 각자 맡은 기능을 한꺼번에 보여 주고, 다른 모둠은 단서를 모아 무슨 물건인지 맞혀요.</p>
+          </div>
+          <div class="tut-visual tut-show" aria-hidden="true">
+            <div class="tut-stage-box"><span>🙆</span><span>🙅</span><span>🤸</span><small>발표 모둠</small></div>
+            <div class="tut-bubble">세탁기?</div>
+            <div class="tut-bubble right">자동차!</div>
+          </div>
+        </article>
+        <article class="tut-slide" data-step="4" hidden>
+          <div class="tut-text">
+            <p class="tut-eyebrow">이제 내 차례</p>
+            <h2>이번엔 <mark>직접 맞혀</mark> 볼까요?</h2>
+            <p>화면 속 친구들이 한 모둠이 되어 핵심기능을 표현해요. <b>영상 3개</b>를 보고 무슨 물건인지 맞혀 보세요.</p>
+          </div>
+          <div class="tut-visual tut-rules" aria-hidden="true">
+            <div class="tut-rule"><span>🎬</span>영상 3개가 함께 나와요</div>
+            <div class="tut-rule"><span>⌨️</span>물건 이름을 입력해요</div>
+            <div class="tut-rule"><span>💡</span>틀리면 힌트가 하나씩 열려요</div>
+            <div class="tut-rule"><span>⏭️</span>힌트를 다 열면 패스할 수 있어요</div>
+          </div>
+        </article>
+      </div>
+      <div class="tut-nav">
+        <button class="btn btn-ghost tut-prev" type="button">← 이전</button>
+        <button class="btn btn-primary btn-start tut-next" type="button">다음</button>
+        <button class="btn btn-ghost tut-skip" type="button">건너뛰기</button>
+      </div>
     </section>
 
     <!-- 기록 화면 -->
@@ -168,9 +224,9 @@
     </div>
   </div>
 
-  <script src="assets/data.js?v=20261129k"></script>
-  <script src="assets/config.js?v=20261129k"></script>
-  <script src="assets/common.js?v=20261129k"></script>
+  <script src="assets/data.js?v=20261129u"></script>
+  <script src="assets/config.js?v=20261129u"></script>
+  <script src="assets/common.js?v=20261129u"></script>
   <script>
   (function () {
     "use strict";
@@ -401,9 +457,9 @@
       $("#player-name").textContent = n;
       $("#howto-name").textContent = n;
       show("screen-howto");
-      setTimeout(function () { $("#btn-play").focus(); }, 30);
+      tutorial.reset();
     });
-    $("#btn-play").onclick = start;
+    var tutorial = G.tutorial($("#screen-howto"), start);
     $("#btn-records").onclick = function () { openRecords("screen-start"); };
     $("#btn-go").onclick = toName;
     $("#btn-name-back").onclick = function () { show("screen-start"); };

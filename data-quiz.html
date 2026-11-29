@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#e45d74">
   <title>데이터 연상퀴즈 · 언플러그드 체험부스</title>
-  <link rel="stylesheet" href="assets/style.css?v=20261129k">
+  <link rel="stylesheet" href="assets/style.css?v=20261129u">
   <style>
     .data-play { flex-direction: row; align-items: stretch; }
     .data-grid {
@@ -111,15 +111,72 @@
       <button class="btn btn-ghost" type="button" id="btn-name-back">← 처음 화면</button>
     </section>
 
-    <!-- 설명 화면 -->
-    <section class="screen center-screen" id="screen-howto" hidden>
-      <h2 class="howto-hello"><b id="howto-name"></b> 님, 이렇게 해요</h2>
-      <ol class="howto">
-        <li><span class="step-no">1</span><b>데이터 4종 동시 제시</b>📝 문자 · 🔊 소리 · 🖼️ 이미지 · 🎬 동작이 한꺼번에 나타나요.</li>
-        <li><span class="step-no">2</span><b>제시어 입력</b>네 데이터에서 공통으로 떠오르는 낱말을 키보드로 입력해요.</li>
-        <li><span class="step-no">3</span><b>틀리면 힌트 공개</b>이미지 설명 → 동작 설명 순서로 힌트가 열려요. 힌트를 다 열어도 모르겠으면 패스!</li>
+    <!-- 설명 화면: 원래 활동 과정을 한 단계씩 -->
+    <section class="screen center-screen tut" id="screen-howto" hidden>
+      <ol class="tut-rail" aria-label="진행 단계">
+        <li><span>1</span>모둠 만들기</li>
+        <li><span>2</span>표현 정하기</li>
+        <li><span>3</span>발표하고 맞히기</li>
+        <li><span>▶</span>직접 맞혀 보기</li>
       </ol>
-      <button class="btn btn-primary btn-start" type="button" id="btn-play">시작하기</button>
+      <div class="tut-card">
+        <article class="tut-slide" data-step="1">
+          <div class="tut-text">
+            <p class="tut-eyebrow"><b id="howto-name"></b> 님, 시작하기 전에!</p>
+            <h2>먼저 <mark>3~4명</mark>이<br>한 모둠을 만들어요</h2>
+            <p>이 게임은 원래 교실에서 모둠끼리 하는 <b>언플러그드 놀이</b>예요. 컴퓨터 없이 몸과 말로 해요.</p>
+          </div>
+          <div class="tut-visual tut-team" aria-hidden="true">
+            <span class="tut-person">🧑</span><span class="tut-person">👧</span>
+            <span class="tut-table">우리 모둠</span>
+            <span class="tut-person">👦</span><span class="tut-person">🧒</span>
+          </div>
+        </article>
+        <article class="tut-slide" data-step="2" hidden>
+          <div class="tut-text">
+            <p class="tut-eyebrow">모둠 회의</p>
+            <h2><mark>제시어</mark>를 정하고<br><mark>4가지 데이터</mark>로 표현해요</h2>
+            <p>제시어 하나를 정하고, 모둠원이 하나씩 맡아 <b>문자·소리·이미지·동작</b>으로 표현할 방법을 정해요.</p>
+          </div>
+          <div class="tut-visual tut-map four" aria-hidden="true">
+            <div class="tut-hub"><small>예시 제시어</small>🐵 원숭이</div>
+            <div class="tut-leaf"><b>📝 문자</b>MK #바나나</div>
+            <div class="tut-leaf"><b>🔊 소리</b>우끼끼~</div>
+            <div class="tut-leaf"><b>🖼️ 이미지</b>바나나 껍질 그림</div>
+            <div class="tut-leaf"><b>🎬 동작</b>팔 늘어뜨리고 긁적긁적</div>
+          </div>
+        </article>
+        <article class="tut-slide" data-step="3" hidden>
+          <div class="tut-text">
+            <p class="tut-eyebrow">발표 시간</p>
+            <h2>한 모둠이 <mark>데이터를 보여 주면</mark><br>다른 모둠이 맞혀요</h2>
+            <p>발표 모둠이 4가지 데이터를 보여 주면, 다른 모둠은 데이터를 모아 떠오르는 제시어를 보드판에 적어 맞혀요.</p>
+          </div>
+          <div class="tut-visual tut-show" aria-hidden="true">
+            <div class="tut-stage-box"><span>📝</span><span>🔊</span><span>🖼️</span><span>🎬</span><small>발표 모둠</small></div>
+            <div class="tut-bubble">고릴라?</div>
+            <div class="tut-bubble right">원숭이!</div>
+          </div>
+        </article>
+        <article class="tut-slide" data-step="4" hidden>
+          <div class="tut-text">
+            <p class="tut-eyebrow">이제 내 차례</p>
+            <h2>이번엔 <mark>직접 맞혀</mark> 볼까요?</h2>
+            <p>화면에 한 모둠이 만든 <b>문자·소리·이미지·동작</b>이 함께 나와요. 공통으로 떠오르는 제시어를 맞혀 보세요.</p>
+          </div>
+          <div class="tut-visual tut-rules" aria-hidden="true">
+            <div class="tut-rule"><span>🧩</span>데이터 4가지가 함께 나와요</div>
+            <div class="tut-rule"><span>⌨️</span>제시어를 입력해요</div>
+            <div class="tut-rule"><span>💡</span>틀리면 이미지 → 동작 설명 힌트</div>
+            <div class="tut-rule"><span>⏭️</span>힌트를 다 열면 패스할 수 있어요</div>
+          </div>
+        </article>
+      </div>
+      <div class="tut-nav">
+        <button class="btn btn-ghost tut-prev" type="button">← 이전</button>
+        <button class="btn btn-primary btn-start tut-next" type="button">다음</button>
+        <button class="btn btn-ghost tut-skip" type="button">건너뛰기</button>
+      </div>
     </section>
 
     <!-- 기록 화면 -->
@@ -214,9 +271,9 @@
     </div>
   </div>
 
-  <script src="assets/data.js?v=20261129k"></script>
-  <script src="assets/config.js?v=20261129k"></script>
-  <script src="assets/common.js?v=20261129k"></script>
+  <script src="assets/data.js?v=20261129u"></script>
+  <script src="assets/config.js?v=20261129u"></script>
+  <script src="assets/common.js?v=20261129u"></script>
   <script>
   (function () {
     "use strict";
@@ -428,9 +485,9 @@
       $("#player-name").textContent = n;
       $("#howto-name").textContent = n;
       show("screen-howto");
-      setTimeout(function () { $("#btn-play").focus(); }, 30);
+      tutorial.reset();
     });
-    $("#btn-play").onclick = start;
+    var tutorial = G.tutorial($("#screen-howto"), start);
     $("#btn-records").onclick = function () { openRecords("screen-start"); };
     $("#btn-go").onclick = toName;
     $("#btn-name-back").onclick = function () { show("screen-start"); };
