@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#0f9b8e">
   <title>누구일까요? · 언플러그드 체험부스</title>
-  <link rel="stylesheet" href="assets/style.css?v=20261129f">
+  <link rel="stylesheet" href="assets/style.css?v=20261129h">
   <style>
     .who-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; flex: 1; min-height: 0; }
     .who-col { display: flex; flex-direction: column; gap: .7rem; min-height: 0; }
@@ -54,23 +54,13 @@
     </header>
 
     <!-- 시작 화면 -->
-    <section class="screen center-screen" id="screen-start">
+    <section class="screen center-screen intro" id="screen-start">
       <span class="kicker">문제 추상화 · 언플러그드 체험 활동</span>
       <h1 class="hero-title">누구일까요?</h1>
       <p class="hero-sub">핵심기능을 보고, 물건을 맞혀 보세요!</p>
-      <ol class="howto">
-        <li><span class="step-no">1</span><b>영상 3개 동시 재생</b>친구들이 한 물건의 핵심기능을 몸·표정·소리로 하나씩 표현해요.</li>
-        <li><span class="step-no">2</span><b>물건 이름 입력</b>세 단서를 종합해 떠오르는 물건 이름을 키보드로 입력해요.</li>
-        <li><span class="step-no">3</span><b>틀리면 힌트 공개</b>틀릴 때마다 영상 설명이 1번부터 하나씩 열려요. 힌트를 다 열어도 모르겠으면 패스!</li>
-      </ol>
-      <div class="intro-side">
-        <div class="intro-actions">
-          <button class="btn btn-primary btn-start" type="button" id="btn-go">게임 시작!</button>
-        </div>
-        <div class="lobby-side">
-          <div class="podium" id="podium"></div>
-          <button class="btn btn-small" type="button" id="btn-records">🏆 전체 기록 보기</button>
-        </div>
+      <div class="intro-buttons">
+        <button class="btn btn-primary btn-start" type="button" id="btn-go">게임 시작!</button>
+        <button class="btn" type="button" id="btn-records">🏆 기록 보기</button>
       </div>
     </section>
 
@@ -84,8 +74,19 @@
           <button class="btn btn-primary" type="submit">다음</button>
         </form>
       </div>
-      <p class="name-tip">이름을 적고 <b>다음</b>을 누르면 바로 1번 문제가 시작돼요.</p>
+      <p class="name-tip">이름을 적고 <b>다음</b>을 누르면 게임 방법을 알려 줄게요.</p>
       <button class="btn btn-ghost" type="button" id="btn-name-back">← 처음 화면</button>
+    </section>
+
+    <!-- 설명 화면 -->
+    <section class="screen center-screen" id="screen-howto" hidden>
+      <h2 class="howto-hello"><b id="howto-name"></b> 님, 이렇게 해요</h2>
+      <ol class="howto">
+        <li><span class="step-no">1</span><b>영상 3개 동시 재생</b>친구들이 한 물건의 핵심기능을 몸·표정·소리로 하나씩 표현해요.</li>
+        <li><span class="step-no">2</span><b>물건 이름 입력</b>세 단서를 종합해 떠오르는 물건 이름을 키보드로 입력해요.</li>
+        <li><span class="step-no">3</span><b>틀리면 힌트 공개</b>틀릴 때마다 영상 설명이 1번부터 하나씩 열려요. 힌트를 다 열어도 모르겠으면 패스!</li>
+      </ol>
+      <button class="btn btn-primary btn-start" type="button" id="btn-play">시작하기</button>
     </section>
 
     <!-- 기록 화면 -->
@@ -162,9 +163,9 @@
     </div>
   </div>
 
-  <script src="assets/data.js?v=20261129f"></script>
-  <script src="assets/config.js?v=20261129f"></script>
-  <script src="assets/common.js?v=20261129f"></script>
+  <script src="assets/data.js?v=20261129h"></script>
+  <script src="assets/config.js?v=20261129h"></script>
+  <script src="assets/common.js?v=20261129h"></script>
   <script>
   (function () {
     "use strict";
@@ -176,10 +177,10 @@
     var videos = [];
 
     function show(id) {
-      ["screen-start", "screen-name", "screen-play", "screen-end", "screen-records"].forEach(function (s) { $("#" + s).hidden = s !== id; });
+      ["screen-start", "screen-name", "screen-howto", "screen-play", "screen-end", "screen-records"].forEach(function (s) { $("#" + s).hidden = s !== id; });
       var playing = id === "screen-play";
       $("#stat-q").hidden = !playing; $("#stat-score").hidden = !playing;
-      $("#stat-player").hidden = !(playing || id === "screen-end");
+      $("#stat-player").hidden = !(playing || id === "screen-end" || id === "screen-howto");
     }
 
     function start() {
@@ -351,7 +352,7 @@
     var GAME = "who";
     var lastList = null, recSort = "score", recBack = "screen-start";
 
-    function renderLobby() { G.renderPodium($("#podium"), GAME, lastList); }
+    function renderLobby() {}
     function renderRecords() {
       G.renderRecordTable({ game: GAME, sort: recSort, list: lastList,
         body: $("#rec-body"), empty: $("#rec-empty"), count: $("#rec-count") });
@@ -389,8 +390,11 @@
       if (!n) { $("#name-msg").textContent = "이름이나 별명을 먼저 적어 주세요."; $("#player-input").focus(); return; }
       G.setPlayer(n);
       $("#player-name").textContent = n;
-      start();
+      $("#howto-name").textContent = n;
+      show("screen-howto");
+      setTimeout(function () { $("#btn-play").focus(); }, 30);
     });
+    $("#btn-play").onclick = start;
     $("#btn-records").onclick = function () { openRecords("screen-start"); };
     $("#btn-go").onclick = toName;
     $("#btn-name-back").onclick = function () { show("screen-start"); };
