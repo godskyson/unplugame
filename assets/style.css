@@ -38,10 +38,23 @@ body {
   line-height: 1.55;
   color: var(--ink);
   background-color: var(--accent-pale);
-  background-image: radial-gradient(rgba(30, 35, 64, .09) 1.2px, transparent 1.3px);
-  background-size: 22px 22px;
   -webkit-font-smoothing: antialiased;
 }
+
+/* 천천히 흐르는 도트 배경
+   점 무늬를 따로 한 겹으로 두고 그 겹만 transform으로 옮겨서, 화면을 다시 그리지 않음 */
+.dots, body::before {
+  background-image: radial-gradient(var(--dot-color, rgba(30, 35, 64, .09)) var(--dot-size, 1.2px), transparent calc(var(--dot-size, 1.2px) + .1px));
+  background-size: var(--dot-gap, 22px) var(--dot-gap, 22px);
+}
+body::before {
+  content: ""; position: fixed; z-index: -1; pointer-events: none;
+  top: -44px; left: -44px; right: 0; bottom: 0;
+  animation: dots-drift 9s linear infinite;
+  will-change: transform;
+}
+@keyframes dots-drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(44px, 44px, 0); } }
+@keyframes dots-drift-24 { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(48px, 48px, 0); } }
 [hidden] { display: none !important; }
 button { font: inherit; color: inherit; cursor: pointer; }
 code { font-family: inherit; font-weight: 600; background: rgba(30, 35, 64, .07); padding: 0 .3em; border-radius: 4px; }
@@ -399,8 +412,14 @@ button, a, .btn, .half { touch-action: manipulation; -webkit-user-select: none; 
     flex-direction: column; align-items: center; justify-content: center; gap: 1rem;
     padding: 2rem; text-align: center; color: #fff;
     background-color: var(--accent);
+    isolation: isolate; overflow: hidden;
+  }
+  .rotate-notice::before {
+    content: ""; position: absolute; z-index: -1; pointer-events: none;
+    top: -44px; left: -44px; right: 0; bottom: 0;
     background-image: radial-gradient(rgba(255, 255, 255, .16) 1.4px, transparent 1.5px);
     background-size: 22px 22px;
+    animation: dots-drift 9s linear infinite;
   }
   .rotate-notice strong { font-family: var(--display); font-weight: 400; font-size: 2.4rem; line-height: 1.1; text-shadow: 4px 4px 0 var(--ink); }
   .rotate-notice p { margin: 0; font-weight: 600; max-width: 18em; }
