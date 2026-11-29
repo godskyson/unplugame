@@ -114,6 +114,47 @@
   }
   function toggleFullscreen() { if (isFullscreen()) exitFullscreen(); else enterFullscreen(); }
 
+  // 어두운 화면에서 전체화면 버튼만 동그랗게 비추는 안내
+  function fullscreenCoach(target) {
+    if (!target || !canFullscreen() || isFullscreen() || document.querySelector(".fs-coach")) return;
+    var box = el("div", "fs-coach");
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-label", "전체화면 안내");
+    var hole = el("button", "fs-coach-hole");
+    hole.type = "button";
+    hole.setAttribute("aria-label", "전체화면 켜기");
+    var msg = el("div", "fs-coach-msg");
+    msg.appendChild(el("strong", null, "전체화면으로 체험하세요!"));
+    var skip = el("button", "fs-coach-skip", "그냥 할게요");
+    skip.type = "button";
+    msg.appendChild(skip);
+    box.appendChild(hole); box.appendChild(msg);
+    document.body.appendChild(box);
+
+    function place() {
+      var r = target.getBoundingClientRect();
+      var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      var rad = Math.max(34, Math.max(r.width, r.height) / 2 + 14);
+      hole.style.left = (cx - rad) + "px"; hole.style.top = (cy - rad) + "px";
+      hole.style.width = hole.style.height = (rad * 2) + "px";
+      msg.style.top = (cy + rad + 18) + "px";
+      msg.style.right = Math.max(12, window.innerWidth - cx - rad) + "px";
+    }
+    function close() {
+      window.removeEventListener("resize", place);
+      document.removeEventListener("keydown", onKey);
+      box.remove();
+    }
+    function onKey(e) { if (e.key === "Escape") close(); }
+    place();
+    window.addEventListener("resize", place);
+    document.addEventListener("keydown", onKey);
+    hole.onclick = function (e) { e.stopPropagation(); enterFullscreen(); close(); };
+    skip.onclick = function (e) { e.stopPropagation(); close(); };
+    box.onclick = close; // 어두운 곳을 눌러도 닫힘
+    setTimeout(function () { hole.focus(); }, 30);
+  }
+
   // ---- 참가자 이름 · 누적 기록 ----
   // assets/config.js 에 구글 시트 웹 앱 주소가 있으면 온라인(모든 PC 공유) 저장,
   // 없으면 이 브라우저에만 저장. 온라인 저장이 실패하면 이 PC에 보관했다가 다음에 다시 보냄.
@@ -305,7 +346,7 @@
   window.Game = {
     normalize: normalize, isCorrect: isCorrect, order: order, mediaUrl: mediaUrl,
     sfx: sfx, watchMedia: watchMedia, toggleFullscreen: toggleFullscreen, $: $, el: el,
-    canFullscreen: canFullscreen, isFullscreen: isFullscreen, enterFullscreen: enterFullscreen,
+    canFullscreen: canFullscreen, isFullscreen: isFullscreen, enterFullscreen: enterFullscreen, fullscreenCoach: fullscreenCoach,
     getPlayer: getPlayer, setPlayer: setPlayer,
     renderPodium: renderPodium, renderRecordTable: renderRecordTable, syncRecords: syncRecords,
     loadRecords: loadRecords, refreshRecords: refreshRecords, flushPending: flushPending,

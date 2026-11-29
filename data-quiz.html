@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#e45d74">
   <title>데이터 연상퀴즈 · 언플러그드 체험부스</title>
-  <link rel="stylesheet" href="assets/style.css?v=20261129n">
+  <link rel="stylesheet" href="assets/style.css?v=20261129f">
   <style>
     .data-play { flex-direction: row; align-items: stretch; }
     .data-grid {
@@ -93,10 +93,6 @@
       </ol>
       <div class="intro-side">
         <div class="intro-actions">
-          <div class="fs-card" id="fs-card" hidden>
-            <span><b>전체화면</b>으로 하면 영상과 그림이 더 크게 보여요</span>
-            <button class="btn btn-small" type="button" id="btn-fs">⛶ 전체화면 켜기</button>
-          </div>
           <button class="btn btn-primary btn-start" type="button" id="btn-go">게임 시작!</button>
         </div>
         <div class="lobby-side">
@@ -212,9 +208,9 @@
     </div>
   </div>
 
-  <script src="assets/data.js?v=20261129n"></script>
-  <script src="assets/config.js?v=20261129n"></script>
-  <script src="assets/common.js?v=20261129n"></script>
+  <script src="assets/data.js?v=20261129f"></script>
+  <script src="assets/config.js?v=20261129f"></script>
+  <script src="assets/common.js?v=20261129f"></script>
   <script>
   (function () {
     "use strict";
@@ -401,7 +397,7 @@
       $("#player-input").value = ""; $("#name-msg").textContent = "";
       show("screen-start");
       renderLobby(); sync();
-      setTimeout(function () { $("#btn-go").focus(); }, 30);
+      setTimeout(function () { $("#btn-go").focus(); G.fullscreenCoach($("#btn-full")); }, 400);
     }
     function toName() {
       $("#name-msg").textContent = "";
@@ -426,15 +422,7 @@
     $("#btn-go").onclick = toName;
     $("#btn-name-back").onclick = function () { show("screen-start"); };
 
-    // 전체화면 안내: 지원하는 브라우저에서만, 켜지면 숨김
-    function syncFs() {
-      var card = $("#fs-card");
-      card.hidden = !G.canFullscreen() || G.isFullscreen();
-    }
-    $("#btn-fs").onclick = function () { G.enterFullscreen(); };
-    document.addEventListener("fullscreenchange", syncFs);
-    document.addEventListener("webkitfullscreenchange", syncFs);
-    syncFs();
+
     $("#btn-end-records").onclick = function () { openRecords("screen-end"); };
     $("#btn-rec-back").onclick = function () { show(recBack); if (recBack === "screen-start") renderLobby(); };
     $("#btn-next-player").onclick = toLobby;

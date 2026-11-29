@@ -565,3 +565,38 @@ button, a, .btn, .half { touch-action: manipulation; -webkit-user-select: none; 
 
 .name-tip { margin: 0; font-weight: 600; color: var(--ink-2); }
 @media (orientation: landscape) and (max-height: 620px) { .name-tip { font-size: .82em; } }
+
+/* ===== 전체화면 안내: 어두운 화면 + 버튼만 동그랗게 ===== */
+.fs-coach { position: fixed; inset: 0; z-index: 90; cursor: pointer; animation: fade .3s ease; }
+.fs-coach-hole {
+  position: fixed; padding: 0; margin: 0; border-radius: 50%;
+  background: transparent; border: 4px solid var(--marker);
+  box-shadow: 0 0 0 200vmax rgba(20, 24, 46, .82);
+  cursor: pointer;
+}
+.fs-coach-hole::after {
+  content: ""; position: absolute; inset: -12px; border-radius: 50%;
+  border: 3px solid var(--marker); opacity: 0;
+  animation: ring 1.6s ease-out infinite;
+}
+@keyframes ring { 0% { transform: scale(.85); opacity: .9; } 100% { transform: scale(1.35); opacity: 0; } }
+.fs-coach-hole:focus-visible { outline: 4px solid #fff; outline-offset: 4px; }
+.fs-coach-msg {
+  position: fixed; display: grid; justify-items: end; gap: .8rem; text-align: right; color: #fff;
+  cursor: default; animation: msg-in .4s cubic-bezier(.2, 1.2, .4, 1) .15s both;
+}
+.fs-coach-msg strong {
+  font-family: var(--display); font-weight: 400; font-size: clamp(2rem, 4vw, 3.4rem); line-height: 1.05;
+  text-shadow: 4px 4px 0 var(--ink);
+}
+.fs-coach-skip {
+  border: 0; background: none; color: rgba(255, 255, 255, .8); font-weight: 600; padding: .3em .2em;
+  text-decoration: underline; text-underline-offset: 4px;
+}
+.fs-coach-skip:focus-visible { outline: 3px solid var(--marker); outline-offset: 2px; }
+@keyframes msg-in { from { transform: translateY(-10px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (orientation: landscape) and (max-height: 620px) {
+  .fs-coach-msg { gap: .4rem; }
+  .fs-coach-msg strong { font-size: clamp(1.5rem, 8vh, 2.2rem); }
+  .fs-coach-skip { font-size: .85em; }
+}
