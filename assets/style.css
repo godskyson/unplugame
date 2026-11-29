@@ -712,3 +712,18 @@ button, a, .btn, .half { touch-action: manipulation; -webkit-user-select: none; 
 #screen-records.enter .rec-bar { animation: m-rise .4s var(--ease-out) .1s both; }
 #screen-records.enter .rec-table-wrap { animation: m-deal .55s var(--ease-spring) .18s both; }
 #screen-records.enter .rec-actions { animation: m-rise .4s var(--ease-out) .35s both; }
+
+/* ===== 첫 화면 하단 출처·제작 ===== */
+#screen-start.intro { position: relative; padding-bottom: 5.5rem; }
+.credit-note {
+  position: absolute; left: 0; right: 0; bottom: .9rem;
+  display: flex; flex-direction: column; align-items: center; gap: .05rem;
+  font-size: .78em; line-height: 1.45; color: var(--ink-2); text-align: center;
+  padding: 0 1rem;
+}
+.credit-note span:last-child { font-weight: 600; color: var(--ink); }
+#screen-start.enter .credit-note { animation: m-rise .45s var(--ease-out) .6s both; }
+@media (orientation: landscape) and (max-height: 620px) {
+  #screen-start.center-screen.intro { padding-bottom: 3.4rem; }
+  .credit-note { bottom: .35rem; font-size: .66em; line-height: 1.35; }
+}
