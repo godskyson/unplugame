@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <meta name="theme-color" content="#0f9b8e">
   <title>누구일까요? · 언플러그드 체험부스</title>
-  <link rel="stylesheet" href="assets/style.css?v=20261129c">
+  <link rel="stylesheet" href="assets/style.css?v=20261129k">
   <style>
     .who-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; flex: 1; min-height: 0; }
     .who-col { display: flex; flex-direction: column; gap: .7rem; min-height: 0; }
@@ -168,9 +168,9 @@
     </div>
   </div>
 
-  <script src="assets/data.js?v=20261129c"></script>
-  <script src="assets/config.js?v=20261129c"></script>
-  <script src="assets/common.js?v=20261129c"></script>
+  <script src="assets/data.js?v=20261129k"></script>
+  <script src="assets/config.js?v=20261129k"></script>
+  <script src="assets/common.js?v=20261129k"></script>
   <script>
   (function () {
     "use strict";
@@ -234,7 +234,7 @@
         videos.push({ video: v, card: card, sound: sb, hint: hint });
       });
       playAllInSync();
-      setTimeout(function () { $("#answer").focus(); }, 50);
+      setTimeout(function () { G.focusInput($("#answer")); }, 50);
     }
 
     // 세 영상을 모두 준비된 뒤 같은 순간에 시작
@@ -292,7 +292,8 @@
       e.preventDefault();
       if (finished) return;
       var input = $("#answer"), val = input.value.trim();
-      if (!val) { input.focus(); return; }
+      if (val) G.releaseInput(input);
+      if (!val) { G.focusInput(input); return; }
       if (G.isCorrect(val, list[idx])) { finish(true); return; }
 
       G.sfx.wrong();
@@ -302,10 +303,10 @@
       if (hintsUsed < MAX_HINTS) {
         revealHint();
         fb.textContent = "“" + val + "”은(는) 아니에요. 힌트 " + hintsUsed + "이(가) 열렸어요! 영상 " + hintsUsed + "을(를) 다시 살펴보세요.";
-        input.select();
+        G.focusInput(input, true);
       } else {
         fb.textContent = "“" + val + "”은(는) 아니에요. 힌트를 모두 열었어요. 다시 생각해 보거나 패스를 누르세요.";
-        input.select();
+        G.focusInput(input, true);
       }
     }
 
@@ -383,7 +384,7 @@
     function toName() {
       $("#name-msg").textContent = "";
       show("screen-name");
-      setTimeout(function () { $("#player-input").focus(); }, 30);
+      setTimeout(function () { G.focusInput($("#player-input")); }, 30);
     }
     function openRecords(from) {
       recBack = from;
@@ -394,7 +395,8 @@
     $("#name-form").addEventListener("submit", function (e) {
       e.preventDefault();
       var n = $("#player-input").value.trim();
-      if (!n) { $("#name-msg").textContent = "이름이나 별명을 먼저 적어 주세요."; $("#player-input").focus(); return; }
+      if (!n) { $("#name-msg").textContent = "이름이나 별명을 먼저 적어 주세요. 위 칸을 눌러 적어 주세요."; G.focusInput($("#player-input")); return; }
+      G.releaseInput($("#player-input"));
       G.setPlayer(n);
       $("#player-name").textContent = n;
       $("#howto-name").textContent = n;
@@ -430,9 +432,9 @@
         $("#feedback").className = "feedback";
         $("#feedback").textContent = "힌트 " + hintsUsed + "이(가) 열렸어요.";
       }
-      $("#answer").focus();
+      G.focusInput($("#answer"));
     };
-    $("#btn-replay").onclick = function () { playAllInSync(); $("#answer").focus(); };
+    $("#btn-replay").onclick = function () { playAllInSync(); G.focusInput($("#answer")); };
     $("#btn-pass").onclick = function () { if (hintsUsed >= MAX_HINTS) finish(false); };
     $("#btn-next").onclick = next;
     $("#btn-full").onclick = G.toggleFullscreen;

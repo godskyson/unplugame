@@ -335,6 +335,16 @@
   // 못 보낸 기록을 보내고 최신 기록을 받아 콜백으로 전달
   function syncRecords() { return flushPending().then(refreshRecords); }
 
+  // 입력칸 포커스: 마우스 PC에서만 자동으로 (휴대폰·태블릿은 사용자가 눌러야 키보드가 뜸)
+  var finePointer = !!(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+  function focusInput(node, selectAll) {
+    if (!node || !finePointer) return;
+    node.focus();
+    if (selectAll) node.select();
+  }
+  // 터치 기기에서 답을 낸 뒤에는 키보드를 내려서 힌트·결과가 가려지지 않게
+  function releaseInput(node) { if (node && !finePointer) node.blur(); }
+
   // 화면 등장 모션 다시 재생: .enter 를 뗐다가 붙임
   function enter(node) {
     if (!node) return;
@@ -354,6 +364,7 @@
   window.Game = {
     normalize: normalize, isCorrect: isCorrect, order: order, mediaUrl: mediaUrl,
     sfx: sfx, watchMedia: watchMedia, toggleFullscreen: toggleFullscreen, $: $, el: el, enter: enter,
+    focusInput: focusInput, releaseInput: releaseInput,
     canFullscreen: canFullscreen, isFullscreen: isFullscreen, enterFullscreen: enterFullscreen, fullscreenCoach: fullscreenCoach,
     getPlayer: getPlayer, setPlayer: setPlayer,
     renderPodium: renderPodium, renderRecordTable: renderRecordTable, syncRecords: syncRecords,
