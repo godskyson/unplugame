@@ -44,7 +44,7 @@ body {
 /* 천천히 흐르는 도트 배경
    점 무늬를 따로 한 겹으로 두고 그 겹만 transform으로 옮겨서, 화면을 다시 그리지 않음 */
 .dots, body::before {
-  background-image: radial-gradient(var(--dot-color, rgba(30, 35, 64, .09)) var(--dot-size, 1.2px), transparent calc(var(--dot-size, 1.2px) + .1px));
+  background-image: radial-gradient(var(--dot-color, rgba(30, 35, 64, .09)) var(--dot-size, 2.5px), transparent calc(var(--dot-size, 2.5px) + .4px));
   background-size: var(--dot-gap, 22px) var(--dot-gap, 22px);
 }
 body::before {
@@ -417,7 +417,7 @@ button, a, .btn, .half { touch-action: manipulation; -webkit-user-select: none; 
   .rotate-notice::before {
     content: ""; position: absolute; z-index: -1; pointer-events: none;
     top: -44px; left: -44px; right: 0; bottom: 0;
-    background-image: radial-gradient(rgba(255, 255, 255, .16) 1.4px, transparent 1.5px);
+    background-image: radial-gradient(rgba(255, 255, 255, .16) 2.7px, transparent 3.1px);
     background-size: 22px 22px;
     animation: dots-drift 9s linear infinite;
   }
