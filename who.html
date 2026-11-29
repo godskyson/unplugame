@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>누구일까요? · 언플러그드 체험부스</title>
-  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/style.css?v=20261129">
   <style>
     .who-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; flex: 1; min-height: 0; }
     .who-col { display: flex; flex-direction: column; gap: .7rem; min-height: 0; }
@@ -24,10 +24,10 @@
 <body class="theme-who">
   <main class="app">
     <header class="topbar">
-      <a class="home" href="index.html#choose">← 게임 선택</a>
+      <button class="btn btn-ghost btn-small" type="button" id="btn-lobby">↺ 처음 화면</button>
       <span class="title"><b>누구일까요?</b> 핵심기능을 보고 물건을 맞혀 보세요</span>
       <span class="spacer"></span>
-      <span class="stat player">👤 <strong id="player-name"></strong></span>
+      <span class="stat player" id="stat-player" hidden>👤 <strong id="player-name"></strong></span>
       <span class="stat" id="stat-q" hidden>문제 <strong id="q-now">1</strong>/<span id="q-total">10</span></span>
       <span class="stat" id="stat-score" hidden>점수 <strong id="score">0</strong></span>
       <button class="btn btn-ghost btn-small" type="button" id="btn-full">⛶ 전체화면</button>
@@ -43,7 +43,42 @@
         <li><span class="step-no">2</span><b>물건 이름 입력</b>세 단서를 종합해 떠오르는 물건 이름을 키보드로 입력해요.</li>
         <li><span class="step-no">3</span><b>틀리면 힌트 공개</b>틀릴 때마다 영상 설명이 1번부터 하나씩 열려요. 힌트를 다 열어도 모르겠으면 패스!</li>
       </ol>
-      <button class="btn btn-primary btn-big" type="button" id="btn-start">시작하기</button>
+      <div class="lobby">
+        <div class="name-card">
+          <header><strong>안녕하세요</strong><span>제 이름은</span></header>
+          <form id="name-form" autocomplete="off">
+            <input class="input" id="player-input" maxlength="12" placeholder="이름이나 별명을 적어 주세요" aria-label="이름">
+            <p class="feedback bad" id="name-msg" aria-live="polite"></p>
+            <button class="btn btn-primary" type="submit">입장하기</button>
+          </form>
+        </div>
+        <div class="lobby-side">
+          <div class="podium" id="podium"></div>
+          <button class="btn btn-small" type="button" id="btn-records">🏆 전체 기록 보기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 기록 화면 -->
+    <section class="screen center-screen" id="screen-records" hidden>
+      <div class="records">
+        <h1>누구일까요? 누적 기록</h1>
+        <div class="rec-bar">
+          <div class="seg" id="seg-sort" role="group" aria-label="정렬">
+            <button type="button" data-v="score" class="on">점수순</button>
+            <button type="button" data-v="recent">최신순</button>
+          </div>
+          <span class="rec-count" id="rec-count"></span>
+        </div>
+        <div class="rec-table-wrap">
+          <table class="rec">
+            <thead><tr><th>순위</th><th>이름</th><th>점수</th><th>맞힌 문제</th><th>일시</th></tr></thead>
+            <tbody id="rec-body"></tbody>
+          </table>
+          <div class="rec-empty" id="rec-empty" hidden>아직 기록이 없어요. 첫 번째 도전자가 되어 보세요.</div>
+        </div>
+        <div class="rec-actions"><button class="btn btn-primary" type="button" id="btn-rec-back">돌아가기</button></div>
+      </div>
     </section>
 
     <!-- 문제 화면 -->
@@ -79,9 +114,8 @@
       </div>
       <div class="tools" style="justify-content:center">
         <button class="btn btn-primary btn-big" type="button" id="btn-again">다시 하기</button>
-        <a class="btn btn-big" href="index.html#choose" style="text-decoration:none">다른 게임</a>
-        <a class="btn btn-big" href="index.html#records" style="text-decoration:none">🏆 기록 보기</a>
-        <a class="btn btn-big" href="index.html" style="text-decoration:none">다음 참가자</a>
+        <button class="btn btn-big" type="button" id="btn-end-records">🏆 기록 보기</button>
+        <button class="btn btn-big" type="button" id="btn-next-player">다음 참가자</button>
       </div>
     </section>
   </main>
@@ -99,14 +133,13 @@
     </div>
   </div>
 
-  <script src="assets/data.js"></script>
-  <script src="assets/config.js"></script>
-  <script src="assets/common.js"></script>
+  <script src="assets/data.js?v=20261129"></script>
+  <script src="assets/config.js?v=20261129"></script>
+  <script src="assets/common.js?v=20261129"></script>
   <script>
   (function () {
     "use strict";
     var G = window.Game, $ = G.$;
-    G.showPlayer($("#player-name"));
     var DATA = window.QUIZ_DATA.who;
     var MAX_HINTS = 3;
 
@@ -114,9 +147,10 @@
     var videos = [];
 
     function show(id) {
-      ["screen-start", "screen-play", "screen-end"].forEach(function (s) { $("#" + s).hidden = s !== id; });
+      ["screen-start", "screen-play", "screen-end", "screen-records"].forEach(function (s) { $("#" + s).hidden = s !== id; });
       var playing = id === "screen-play";
       $("#stat-q").hidden = !playing; $("#stat-score").hidden = !playing;
+      $("#stat-player").hidden = !(playing || id === "screen-end");
     }
 
     function start() {
@@ -283,7 +317,63 @@
       show("screen-end");
     }
 
-    $("#btn-start").onclick = start;
+
+    // ---- 로비: 이름 입력 → 바로 입장, TOP 3, 기록 보기 ----
+    var GAME = "who";
+    var lastList = null, recSort = "score", recBack = "screen-start";
+
+    function renderLobby() { G.renderPodium($("#podium"), GAME, lastList); }
+    function renderRecords() {
+      G.renderRecordTable({ game: GAME, sort: recSort, list: lastList,
+        body: $("#rec-body"), empty: $("#rec-empty"), count: $("#rec-count") });
+    }
+    function sync() {
+      return G.syncRecords().then(function (list) {
+        lastList = list;
+        renderLobby();
+        if (!$("#screen-records").hidden) renderRecords();
+      });
+    }
+    function toLobby() {
+      stopVideos();
+      $("#overlay").hidden = true;
+      G.setPlayer("");
+      $("#player-input").value = ""; $("#name-msg").textContent = "";
+      show("screen-start");
+      renderLobby(); sync();
+      setTimeout(function () { $("#player-input").focus(); }, 30);
+    }
+    function openRecords(from) {
+      recBack = from;
+      show("screen-records");
+      renderRecords(); sync();
+    }
+
+    $("#name-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var n = $("#player-input").value.trim();
+      if (!n) { $("#name-msg").textContent = "이름이나 별명을 먼저 적어 주세요."; $("#player-input").focus(); return; }
+      G.setPlayer(n);
+      $("#player-name").textContent = n;
+      start();
+    });
+    $("#btn-records").onclick = function () { openRecords("screen-start"); };
+    $("#btn-end-records").onclick = function () { openRecords("screen-end"); };
+    $("#btn-rec-back").onclick = function () { show(recBack); if (recBack === "screen-start") renderLobby(); };
+    $("#btn-next-player").onclick = toLobby;
+    $("#btn-lobby").onclick = function () {
+      if (!$("#screen-play").hidden && !confirm("게임을 그만두고 처음 화면으로 갈까요? 지금 점수는 저장되지 않아요.")) return;
+      toLobby();
+    };
+    Array.prototype.forEach.call(document.querySelectorAll("#seg-sort button"), function (b) {
+      b.onclick = function () {
+        Array.prototype.forEach.call(b.parentNode.children, function (x) { x.classList.toggle("on", x === b); });
+        recSort = b.getAttribute("data-v"); renderRecords();
+      };
+    });
+    // 다른 PC 기록도 30초마다 반영 (처음 화면·기록 화면일 때)
+    setInterval(function () { if (!$("#screen-start").hidden || !$("#screen-records").hidden) sync(); }, 30000);
+    toLobby();
     $("#btn-again").onclick = start;
     $("#form").addEventListener("submit", submit);
     $("#btn-hint").onclick = function () {

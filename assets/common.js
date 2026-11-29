@@ -222,13 +222,65 @@
     return (d.getMonth() + 1) + "/" + d.getDate() + " " + p(d.getHours()) + ":" + p(d.getMinutes());
   }
 
-  // 게임 화면 상단에 참가자 이름 표시 (이름이 없으면 첫 화면으로)
-  function showPlayer(elm) {
-    var n = getPlayer();
-    if (!n) { location.replace("index.html"); return ""; }
-    if (elm) elm.textContent = n;
-    return n;
+
+  // ---- 게임별 로비: 이름 입력, TOP 3, 기록 표 (who.html / data-quiz.html 공용) ----
+  var MEDALS = ["🥇", "🥈", "🥉"];
+
+  // 한 사람은 최고 기록 하나만, 점수 높은 순 → 같으면 먼저 낸 사람
+  function topPlayers(list, game, n) {
+    var best = {};
+    list.forEach(function (r) {
+      if (r.game !== game) return;
+      var b = best[r.name];
+      if (!b || r.score > b.score || (r.score === b.score && r.at < b.at)) best[r.name] = r;
+    });
+    return Object.keys(best).map(function (k) { return best[k]; })
+      .sort(function (a, b) { return b.score - a.score || a.at.localeCompare(b.at); })
+      .slice(0, n);
   }
+
+  function renderPodium(box, game, list) {
+    var top = topPlayers(list || loadRecords(), game, 3);
+    box.innerHTML = "";
+    box.appendChild(el("h3", null, "명예의 전당 TOP 3"));
+    var ol = el("ol");
+    for (var i = 0; i < 3; i++) {
+      var r = top[i], li = el("li", r ? (i === 0 ? "first" : "") : "empty");
+      li.appendChild(el("span", "medal", MEDALS[i]));
+      li.appendChild(el("span", "who-name", r ? r.name : "도전자를 기다려요"));
+      var p = el("span", "pts", r ? String(r.score) : "");
+      if (r) p.appendChild(el("small", null, "/ " + r.max));
+      li.appendChild(p);
+      ol.appendChild(li);
+    }
+    box.appendChild(ol);
+    box.appendChild(el("p", "invite", top.length < 3 ? "지금 도전하면 순위표에 이름이 올라가요." : "1등 기록에 도전해 보세요."));
+  }
+
+  function renderRecordTable(opts) {
+    var rows = (opts.list || loadRecords()).filter(function (r) { return r.game === opts.game; });
+    if (opts.sort === "recent") rows.sort(function (a, b) { return b.at.localeCompare(a.at); });
+    else rows.sort(function (a, b) { return b.score - a.score || a.at.localeCompare(b.at); });
+    var body = opts.body; body.innerHTML = "";
+    var rank = 0, prev = null;
+    rows.forEach(function (r, i) {
+      if (r.score !== prev) { rank = i + 1; prev = r.score; }
+      var byScore = opts.sort !== "recent";
+      var tr = el("tr", byScore && rank <= 3 ? "top" : "");
+      tr.appendChild(el("td", "rank num", byScore && rank <= 3 ? MEDALS[rank - 1] : String(byScore ? rank : i + 1)));
+      tr.appendChild(el("td", "name", r.name));
+      var tds = el("td", "score num", String(r.score)); tds.appendChild(el("small", null, "/ " + r.max)); tr.appendChild(tds);
+      tr.appendChild(el("td", "num", r.solved + " / " + r.total));
+      tr.appendChild(el("td", "num", formatDate(r.at)));
+      body.appendChild(tr);
+    });
+    opts.empty.hidden = rows.length > 0;
+    var status = !online ? "이 PC에 저장된 기록" : (lastError ? "인터넷 연결 확인 필요 · 마지막으로 받은 기록" : "온라인 순위표");
+    opts.count.textContent = status + " · " + rows.length + "개";
+  }
+
+  // 못 보낸 기록을 보내고 최신 기록을 받아 콜백으로 전달
+  function syncRecords() { return flushPending().then(refreshRecords); }
 
   function $(sel, root) { return (root || document).querySelector(sel); }
   function el(tag, cls, text) {
@@ -241,7 +293,8 @@
   window.Game = {
     normalize: normalize, isCorrect: isCorrect, order: order, mediaUrl: mediaUrl,
     sfx: sfx, watchMedia: watchMedia, toggleFullscreen: toggleFullscreen, $: $, el: el,
-    getPlayer: getPlayer, setPlayer: setPlayer, showPlayer: showPlayer,
+    getPlayer: getPlayer, setPlayer: setPlayer,
+    renderPodium: renderPodium, renderRecordTable: renderRecordTable, syncRecords: syncRecords,
     loadRecords: loadRecords, refreshRecords: refreshRecords, flushPending: flushPending,
     saveRecord: saveRecord, saveAndRank: saveAndRank, clearRecords: clearRecords,
     rankOf: rankOf, formatDate: formatDate, GAME_NAMES: GAME_NAMES,

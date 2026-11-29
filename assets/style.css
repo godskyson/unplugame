@@ -311,3 +311,69 @@ video { display: block; width: 100%; height: 100%; object-fit: contain; backgrou
 /* 패스: 힌트를 모두 연 뒤에만 켜짐 */
 .btn-pass:not(:disabled) { background: var(--marker); animation: nudge .5s ease 1; }
 @keyframes nudge { 30% { transform: translateY(-4px); } 60% { transform: translateY(1px); } }
+
+/* ===== 게임 로비: 이름 입력 + TOP 3 ===== */
+.lobby { display: grid; grid-template-columns: minmax(0, 520px) minmax(0, 380px); gap: 2.2rem; align-items: start; justify-content: center; width: 100%; max-width: 1000px; margin: 0 auto; text-align: left; }
+.name-card {
+  background: var(--paper); border: var(--line) solid var(--ink); border-radius: 20px;
+  box-shadow: 8px 8px 0 var(--ink); overflow: hidden; transform: rotate(-1.2deg);
+}
+.name-card header { background: var(--ink); color: #fff; padding: .7rem 1.2rem .5rem; display: flex; align-items: baseline; gap: .7rem; }
+.name-card header strong { font-family: var(--display); font-weight: 400; font-size: 1.8em; line-height: 1; }
+.name-card header span { font-weight: 600; opacity: .85; }
+.name-card form { padding: 1.1rem 1.3rem 1.2rem; display: grid; gap: .8rem; }
+.name-card .input {
+  border: 0; border-bottom: var(--line) solid var(--ink); border-radius: 0; box-shadow: none;
+  text-align: center; font-family: var(--display); font-weight: 400; font-size: 2.2em; padding: .1em .2em;
+}
+.name-card .input::placeholder { font-family: var(--body); font-size: .5em; font-weight: 500; }
+.name-card .input:focus-visible { outline: 0; background: linear-gradient(transparent 55%, var(--marker) 55%); }
+.name-card .feedback { min-height: 1.3em; margin: 0; text-align: center; }
+.name-card .btn-primary { width: 100%; font-family: var(--display); font-weight: 400; font-size: 1.6em; padding: .35em 1em; }
+.lobby-side { display: grid; gap: .9rem; justify-items: start; }
+.lobby-links { display: flex; gap: .6rem; }
+
+.podium {
+  width: min(380px, 100%);
+  background: var(--paper); color: var(--ink);
+  border: var(--line) solid var(--ink); border-radius: var(--r-card); box-shadow: var(--shadow);
+  padding: .8rem 1rem .7rem; text-align: left; transform: rotate(1.2deg);
+}
+.podium h3 { margin: 0 0 .4rem; font-family: var(--display); font-weight: 400; font-size: 1.35em; line-height: 1.1; }
+.podium ol { list-style: none; margin: 0; padding: 0; }
+.podium li { display: grid; grid-template-columns: 2em 1fr auto; align-items: center; gap: .5rem; padding: .3rem 0; border-top: 2px solid #eef0f5; }
+.podium li:first-child { border-top: 0; }
+.podium .medal { font-size: 1.35em; line-height: 1; }
+.podium .who-name { font-weight: 700; font-size: 1.1em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.podium .pts { font-family: var(--display); font-size: 1.3em; font-variant-numeric: tabular-nums; }
+.podium .pts small { font-family: var(--body); font-size: .6em; color: var(--ink-2); margin-left: .15em; }
+.podium li.empty .who-name { color: var(--ink-3); font-weight: 500; }
+.podium li.first { background: linear-gradient(transparent 18%, var(--marker) 18%, var(--marker) 82%, transparent 82%); }
+.podium .invite { margin: .45rem 0 0; font-size: .88em; font-weight: 600; color: var(--ink-2); }
+
+/* ===== 게임별 기록 표 ===== */
+.records { width: min(1000px, 100%); text-align: left; }
+.records h1 { font-family: var(--display); font-weight: 400; font-size: clamp(2.4rem, 4.6vw, 3.8rem); line-height: 1; margin: 0 0 1.2rem; }
+.rec-bar { display: flex; gap: .7rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
+.seg { display: inline-flex; border: 2px solid var(--ink); border-radius: var(--r-inner); overflow: hidden; background: var(--paper); }
+.seg button { border: 0; background: none; padding: .45em 1em; font-weight: 600; color: var(--ink-2); }
+.seg button + button { border-left: 2px solid var(--ink); }
+.seg button.on { background: var(--ink); color: #fff; }
+.seg button:focus-visible { outline: 4px solid var(--marker); outline-offset: -4px; }
+.rec-count { margin-left: auto; font-weight: 600; color: var(--ink-2); }
+.rec-table-wrap { background: var(--paper); border: var(--line) solid var(--ink); border-radius: var(--r-card); box-shadow: var(--shadow); max-height: 60vh; overflow: auto; }
+table.rec { width: 100%; border-collapse: collapse; }
+.rec th, .rec td { padding: .7rem 1.1rem; border-bottom: 2px solid #eef0f5; white-space: nowrap; text-align: left; }
+.rec th { position: sticky; top: 0; background: var(--paper); font-size: .85em; color: var(--ink-2); border-bottom: var(--line) solid var(--ink); z-index: 1; }
+.rec td.num { font-variant-numeric: tabular-nums; }
+.rec td.rank { font-family: var(--display); font-size: 1.4em; width: 3.5em; }
+.rec td.name { font-weight: 700; font-size: 1.1em; }
+.rec td.score { font-family: var(--display); font-size: 1.35em; }
+.rec td.score small { font-family: var(--body); font-size: .6em; color: var(--ink-2); margin-left: .2em; }
+.rec tr.top td { background: #fffbe0; }
+.rec-empty { padding: 3.5rem 1rem; text-align: center; color: var(--ink-2); font-weight: 600; }
+.rec-actions { margin-top: 1.4rem; display: flex; gap: .7rem; align-items: center; }
+
+@media (max-width: 900px) {
+  .lobby { grid-template-columns: 1fr; }
+}
